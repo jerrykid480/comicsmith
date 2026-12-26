@@ -6,7 +6,7 @@ import MetadataEditor, { normalizePages, type PendingMetadataDraft } from "./Met
 import MoveWorkspace from "./MoveWorkspace";
 import BulkMetadataEditor from "./BulkMetadataEditor";
 import AutoRunModal from "./AutoRunModal";
-import { fetchComicVineIssueMetadata, loadComicVineIssues, searchComicVineSeries } from "./shared/comicVineApi";
+import { fetchComicVineIssueMetadata, identifyCrossVolume, loadComicVineIssues, searchComicVineSeries } from "./shared/comicVineApi";
 import ConfirmDialog from "./ConfirmDialog";
 import type { ComicInspection as Inspection } from "./shared/comicTypes";
 import { clearPageNames, getPageNames, movePageNames, storePageNames } from "./shared/inspectionStore";
@@ -702,29 +702,27 @@ function AppContent() {
     const issueYear = identifyMetadata.year ?? null;
     if (!chosen && requestedIssueNumber.trim() && issueYear && controller
         && isCurrentIdentifyRequest(sessionId, controller)) {
-      // The backend owns qualification and ordering of the bounded cross-volume set.
+      // The initial search response already contains the backend-qualified,
+      // bounded shortlist. Pass only those records to the shared orchestrator.
       const crossVolumeIds = new Set<number>(
         (payload.cross_volume_candidate_ids ?? []).map(Number),
       );
-      const possibleVolumes = candidates.filter((candidate) =>
+      const qualifiedCandidates = candidates.filter((candidate) =>
         crossVolumeIds.has(Number(candidate.volume?.id))
       );
       addIdentifyLog("Series ranking is ambiguous. Checking the requested issue and cover across "
-        + possibleVolumes.length + " likely series runs.");
+        + qualifiedCandidates.length + " likely series runs.");
       let identified: any = null;
-      if (possibleVolumes.length) {
+      if (qualifiedCandidates.length) {
         try {
-          const issuePayload = await loadComicVineIssues({
-            volume_ids: possibleVolumes.map((candidate) => Number(candidate.volume.id)),
-            selection_volumes: possibleVolumes,
+          const crossPayload = await identifyCrossVolume({
+            candidates: qualifiedCandidates,
             issue_number: requestedIssueNumber.trim(),
             year: issueYear,
             collected_issue_range: collectedRangeHint ? identifyMetadata.issue_number ?? null : null,
             comic_path: activeResult?.path ?? null,
-            limit: 100,
-            max_pages: 5,
           }, controller.signal);
-          identified = issuePayload.cross_volume_selection ?? null;
+          identified = crossPayload.cross_volume_selection ?? null;
         } catch (reason) {
           if (reason instanceof DOMException && reason.name === "AbortError") return false;
           addIdentifyLog("Cross-series issue search failed: " + (reason instanceof Error ? reason.message : "Unknown error."));

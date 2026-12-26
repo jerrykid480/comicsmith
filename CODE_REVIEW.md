@@ -1,5 +1,12 @@
 # ComicForge Code Review Report
 
+## Current PR review scope, backend metadata and cross-volume consolidation
+
+The implementation moves final metadata update construction, generated Notes normalization, and change comparison from `auto_run_processor.py` into `services/metadata_comparison.py`. The filename-derived-field save exception remains explicit, so equal values can still be written when inspection says they came from filename fallback. The Metadata Editor retains local dirty-state rendering to avoid per-keystroke API calls, then calls `/api/comics/metadata-comparison` once at save time. The backend filters the final write set, including filename-derived values that must be written even when equal.
+
+Cross-volume qualification, bounded candidate selection, issue-batch construction, and final conservative selection now run through `resolve_cross_volume_identification`. The manual workflow reaches it through `/api/providers/comicvine/cross-volume`, while Auto Run calls the same service directly. The existing issue-list endpoint and manual review stage remain unchanged. Regression tests cover generated Notes normalization, actual identity/schema changes, filename-derived writes, cross-volume candidate filtering, and missing-year behavior. CI and diff review remain required before merge.
+
+
 **Review baseline:** `main` commit `fbe81fccf7c519105c83a077cf4c0e277472b010`; shared manual/Auto Run identification workflow in merged PR #334  
 **Reviewed:** 2026-12-26 (America/Phoenix), final implementation and CI review  
 **Finding update:** CR-019 resolved by merged PR #311 (`8a789a0b96e120f57e35cb0b70aa8baa23c05a03`); PR Application CI run #1446 passed all seven jobs. CR-012 reviewed against `main` commit `0484b0d474a48c29c241494622723da24c7f9ee6`; CR-013 implemented by merged PR #298 (`8bb42bd4cf860eebe2eee95408b7015dfdbe8f0b`) and verified on 2026-12-25. PR #331 merged as `0031f67cac87f2e7a6221d2e1eee4b3127dd9269`; PR CI run #1560 and post-merge CI run #1561 passed all seven jobs. PR #334 merged as `fbe81fccf7c519105c83a077cf4c0e277472b010`; PR CI run #1586 and post-merge CI run #1588 passed all seven jobs.  

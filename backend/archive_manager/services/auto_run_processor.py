@@ -11,11 +11,10 @@ from archive_manager.api.providers import (
     IssueMetadataRequest, VolumeIssueSearchRequest, VolumeSearchRequest,
     _build_volume_search_query, get_issue_metadata, search_volume_issues, search_volumes,
 )
-from archive_manager.product_identity import PRODUCT_NAME
-from archive_manager.services.comicinfo_xml import FIELD_TAGS
 from archive_manager.services.identification_workflow import (
-    build_identified_metadata, select_cross_volume_series, select_issue, select_series,
+    build_identified_metadata, resolve_cross_volume_identification, select_issue, select_series,
 )
+from archive_manager.services.metadata_comparison import build_metadata_updates, compare_metadata
 from archive_manager.services.metadata_save import save_comic_metadata, archive_write_lock
 from archive_manager.services.mapped_paths import safe_mapped_path
 from archive_manager.services.file_fingerprint import file_fingerprint
@@ -31,38 +30,6 @@ def _numeric_id(value: Any) -> int | None:
         return int(str(value or "").rsplit("-", 1)[-1])
     except (TypeError, ValueError):
         return None
-
-
-def _normalize_notes(notes: Any, product_name: str) -> str:
-    escaped = re.escape(product_name)
-    pattern = re.compile(
-        rf"(\b(?:Tagged\s+(?:with|by|metadata)|Scraped\s+(?:with|by|metadata))"
-        rf"\s+(?:with\s+|by\s+)?{escaped})(?:\s+\S+)?"
-        rf"(\s+using\s+info\s+from\s+Comic\s*Vine\s+on\s+)"
-        r"\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}",
-        re.I,
-    )
-    return pattern.sub(r"\1<version>\2<timestamp>", str(notes or ""))
-
-
-def _compare_metadata(
-    baseline: dict[str, Any], proposed: dict[str, str], series_year: Any,
-) -> tuple[dict[str, Any], str | None]:
-    # Build the complete final metadata object that the XML writer will use.
-    # Existing populated values are retained unless verified/enriched metadata
-    # supplies a replacement. Blank values are omitted so they cannot erase data.
-    updates: dict[str, Any] = {}
-    for field in (*FIELD_TAGS, "pages"):
-        current = baseline.get(field)
-        proposed_value = proposed.get(field)
-        value = proposed_value if proposed_value is not None and str(proposed_value).strip() else current
-        if isinstance(value, str):
-            if value.strip():
-                updates[field] = value.strip()
-        elif value is not None:
-            updates[field] = value
-    year = str(series_year or "").strip() or None
-    return updates, year
 
 
 def process_auto_run_item(
@@ -150,29 +117,18 @@ def process_auto_run_item(
     if volume:
         log(f"Selected series {volume.get('name')} using {selection['reason']}.")
     elif issue_number and issue_year:
-        cross_volume_ids = {
-            _numeric_id(value)
-            for value in search_payload.get("cross_volume_candidate_ids") or []
-        }
-        possible = [
-            candidate for candidate in candidates
-            if _numeric_id(candidate.get("volume", {}).get("id")) in cross_volume_ids
-        ]
+        cross_result = resolve_cross_volume_identification(
+            candidates, issue_number, issue_year,
+            raw_issue if collected_range else None, path,
+            lambda **values: search_volume_issues(VolumeIssueSearchRequest(**values)),
+        )
+        possible = cross_result["possible_volumes"]
         if possible:
             log(f"Series ranking is ambiguous. Checking issue and cover across {len(possible)} likely series runs.")
-            cross_payload = search_volume_issues(VolumeIssueSearchRequest(
-                volume_ids=[int(candidate["volume"]["id"]) for candidate in possible],
-                selection_volumes=possible,
-                issue_number=issue_number, year=issue_year,
-                collected_issue_range=raw_issue if collected_range else None,
-                comic_path=path, limit=100, max_pages=5,
-            ))
-            cross = cross_payload.get("cross_volume_selection") or select_cross_volume_series(
-                possible, cross_payload.get("candidates") or [], issue_number, issue_year,
-            )
-            if cross:
-                volume = cross["volume"]
-                log(f"Selected {volume.get('name')} using cross-series issue and cover evidence.")
+        cross = cross_result["selection"]
+        if cross:
+            volume = cross["volume"]
+            log(f"Selected {volume.get('name')} using cross-series issue and cover evidence.")
     if not volume:
         log("Series match is ambiguous or lacks sufficient evidence. No changes were made.")
         return {"status": "unmatched", "result": {"activity": activity}}
@@ -225,23 +181,16 @@ def process_auto_run_item(
         enriched if enriched.get("notes")
         else build_identified_metadata(existing, volume, issue, enriched)
     )
-    updates, proposed_series_year = _compare_metadata(
+    updates, proposed_series_year = build_metadata_updates(
         baseline, proposed,
         series_year or volume.get("start_year") or baseline.get("series_year"),
     )
     has_metadata_xml = inspection.get("metadata_source") == "ComicInfo.xml"
-    filename_derived_fields = set(inspection.get("filename_derived_fields") or [])
-    needs_filename_fields_saved = bool(filename_derived_fields.intersection(updates))
-    metadata_changed = any(
-        (
-            _normalize_notes(baseline.get(field), PRODUCT_NAME)
-            if field == "notes" else str(baseline.get(field) or "").strip()
-        ) != (
-            _normalize_notes(value, PRODUCT_NAME)
-            if field == "notes" else str(value or "").strip()
-        )
-        for field, value in updates.items()
+    comparison = compare_metadata(
+        baseline, updates, set(inspection.get("filename_derived_fields") or []),
     )
+    needs_filename_fields_saved = comparison["needs_filename_fields_saved"]
+    metadata_changed = comparison["has_changes"]
     if not updates or (has_metadata_xml and not metadata_changed and not needs_filename_fields_saved):
         log("No meaningful metadata differences were found. The archive was left untouched.")
         return {"status": "unchanged", "result": {"activity": activity}}

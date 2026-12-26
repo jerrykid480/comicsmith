@@ -218,7 +218,7 @@ export default function MetadataEditor({ path, productName, archiveType, metadat
       onDraftChange(null);
       return;
     }
-    const updates: Record<string, unknown> = metadataSource === "Filename"
+    let updates: Record<string, unknown> = metadataSource === "Filename"
       ? Object.fromEntries(Object.entries(draft).filter(([, value]) => value.trim()))
       : Object.fromEntries([
         ...[...filenameDerivedFields].filter((field) => String(draft[field] ?? "").trim()).map((field) => [field, draft[field]]),
@@ -281,7 +281,7 @@ export default function MetadataEditor({ path, productName, archiveType, metadat
     setSaving(true);
     const activityId = startActivity(replacementCover ? "Save ComicInfo.xml + Replace Cover" : "Save ComicInfo.xml", "");
     setError(null);
-    const updates: Record<string, unknown> = metadataSource === "Filename"
+    let updates: Record<string, unknown> = metadataSource === "Filename"
       ? Object.fromEntries(Object.entries(draft).filter(([, value]) => value.trim()))
       : Object.fromEntries([
         ...[...filenameDerivedFields].filter((field) => String(draft[field] ?? "").trim()).map((field) => [field, draft[field]]),
@@ -290,6 +290,48 @@ export default function MetadataEditor({ path, productName, archiveType, metadat
     if (pagesTouched) updates.pages = pages;
     if (replacementCover && Object.keys(updates).length === 0) updates.page_count = pageNames.length;
     try {
+      const comparisonUpdates = Object.fromEntries(
+        Object.entries(updates).filter(([field]) => field !== "pages"),
+      );
+      const comparisonResponse = await fetch("/api/comics/metadata-comparison", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          baseline: metadata ?? {},
+          updates: comparisonUpdates,
+          filename_derived_fields: metadataSource === "Filename"
+            ? Object.keys(comparisonUpdates)
+            : [...filenameDerivedFields],
+        }),
+      });
+      if (!comparisonResponse.ok) {
+        const payload = await comparisonResponse.json();
+        throw new Error(payload.detail ?? "Unable to compare ComicInfo metadata.");
+      }
+      const comparison = await comparisonResponse.json();
+      const authoritativeFields = new Set<string>([
+        ...(comparison.changed_fields ?? []),
+        ...(comparison.filename_fields_to_write ?? []),
+      ]);
+      updates = Object.fromEntries(Object.entries(updates).filter(([field]) =>
+        field === "pages" || authoritativeFields.has(field)
+      ));
+      // The cover-save endpoint requires a non-empty metadata update object,
+      // even when the only requested change is the replacement image.
+      if (replacementCover && !Object.keys(updates).length) {
+        updates.page_count = pageNames.length;
+      }
+      if (!Object.keys(updates).length && !replacementCover) {
+        finishActivity(activityId, "success", "No changes", "The backend found no meaningful metadata differences.");
+        suppressDraftSyncRef.current = true;
+        onDraftChange?.(null);
+        setDraft(Object.fromEntries(editableFields.map((field) => [
+          field, String(metadata?.[field] ?? ""),
+        ])));
+        setSelectedProposalFields(new Set());
+        setFilenameSuggestionsDismissed(metadataSource === "Filename");
+        return;
+      }
       let response: Response;
       if (replacementCover) {
         const form = new FormData();

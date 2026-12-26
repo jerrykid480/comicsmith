@@ -4,6 +4,10 @@
 
 This roadmap intentionally does not carry forward the old six-phase audit plan or architecture experiments. Their current scope and relevance have not been verified.
 
+## In progress
+
+The current PR consolidates Auto Run metadata update construction and comparison in `services/metadata_comparison.py`, and moves cross-volume qualification, batch request construction, and selection into one backend orchestration used by manual identification and Auto Run. Manual review and durable Auto Run execution remain separate. Validation and CI are pending.
+
 ## Current baseline
 
 ComicForge already includes archive browsing and inspection, ComicVine-assisted identification, ComicInfo editing, bulk editing, archive-safe saves, caching, background Auto Run processing, an Activity Center, Docker packaging.

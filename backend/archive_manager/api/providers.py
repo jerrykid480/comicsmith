@@ -29,7 +29,7 @@ from archive_manager.services.comicvine_notes import (
 )
 from archive_manager.services.identification_workflow import (
     build_identified_metadata, cross_volume_search_candidates, describe_issue_selection,
-    select_cross_volume_series, select_issue, select_series,
+    resolve_cross_volume_identification, select_cross_volume_series, select_issue, select_series,
 )
 
 router = APIRouter(prefix="/api/providers/comicvine", tags=["metadata providers"])
@@ -52,6 +52,14 @@ class VolumeSearchRequest(BaseModel):
     provider_query: str | None = Field(default=None, min_length=1, max_length=600)
     use_filename_parser: bool = False
     max_pages: int = Field(default=5, ge=1, le=5)
+
+
+class CrossVolumeIdentificationRequest(BaseModel):
+    candidates: list[dict[str, Any]] = Field(min_length=1, max_length=100)
+    issue_number: str = Field(min_length=1, max_length=32)
+    year: str = Field(min_length=1, max_length=8)
+    collected_issue_range: str | None = Field(default=None, max_length=32)
+    comic_path: str | None = Field(default=None, max_length=2_000)
 
 
 class IssueMetadataRequest(BaseModel):
@@ -443,6 +451,26 @@ def _search_relevant_volumes(
         "pages_fetched": pages_fetched,
         "max_pages": request.max_pages,
         "pagination_stopped_for_irrelevance": stopped_for_irrelevance,
+    }
+
+
+
+
+@router.post("/cross-volume")
+def identify_cross_volume(request: CrossVolumeIdentificationRequest) -> dict[str, Any]:
+    """Run the shared bounded cross-volume qualification, search, and selection."""
+    result = resolve_cross_volume_identification(
+        request.candidates,
+        request.issue_number,
+        request.year,
+        request.collected_issue_range,
+        request.comic_path,
+        lambda **values: search_volume_issues(VolumeIssueSearchRequest(**values)),
+    )
+    return {
+        "candidate_count": len(result["possible_volumes"]),
+        "cross_volume_selection": result["selection"],
+        "searched": result["issue_payload"] is not None,
     }
 
 
