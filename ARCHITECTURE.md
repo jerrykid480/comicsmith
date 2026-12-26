@@ -22,7 +22,13 @@ Application preferences are stored in the dedicated `/config/settings.sqlite3` d
 
 The primary runtime is intentionally simple: one API process, one in-process sequential Auto Run worker, SQLite persistence, and one mapped comic-library directory.
 
-## Shared identification and metadata comparison\n\n`services/identification_workflow.py` owns the common series/issue selection and cross-volume identification orchestration. The manual workflow calls `/api/providers/comicvine/cross-volume`; Auto Run calls the same orchestration service directly with its provider-search adapter. Both paths therefore use the same candidate qualification, bounded issue batch, and conservative cross-volume selection. Manual review remains interactive, while Auto Run retains its durable job lifecycle.\n\n`services/metadata_comparison.py` owns the authoritative construction of final metadata updates, Notes provenance normalization, and change comparison used by Auto Run. It preserves populated baseline values when the proposal is blank, ignores only ComicForge-generated version/timestamp differences in Notes, and separately reports filename-derived values that must still be written. The Metadata Editor keeps local comparisons for immediate visual feedback; those are UI dirty-state indicators, not save-authority decisions, and must remain covered against the same normalization behavior.\n\n## 2. Runtime and API map
+## Shared identification and metadata comparison
+
+`services/identification_workflow.py` owns the common series/issue selection and cross-volume identification orchestration. The manual workflow calls `/api/providers/comicvine/cross-volume`; Auto Run calls the same orchestration service directly with its provider-search adapter. Both paths therefore use the same candidate qualification, bounded issue batch, and conservative cross-volume selection. Manual review remains interactive, while Auto Run retains its durable job lifecycle.
+
+`services/metadata_comparison.py` owns the authoritative construction of final metadata updates, Notes provenance normalization, and change comparison used by Auto Run. It preserves populated baseline values when the proposal is blank, ignores only ComicForge-generated version/timestamp differences in Notes, and separately reports filename-derived values that must still be written. The Metadata Editor keeps local comparisons for immediate visual feedback; those are UI dirty-state indicators, not save-authority decisions, and must remain covered against the same normalization behavior.
+
+## 2. Runtime and API map
 
 ### Application startup
 
