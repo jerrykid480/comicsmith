@@ -542,19 +542,19 @@ test("Title search preference sits beside the Issue title label, persists, and c
 
   const searchOptions = page.getByRole("button", { name: "ComicVine search options" });
   const issueTitle = page.getByLabel("Issue title", { exact: true });
-  const issueTitleLabel = page.locator(".metadata-field-name").filter({ has: page.getByText("Issue title", { exact: true }) });
+  const issueTitleLabel = page.locator(".metadata-field-name");
+  const issueTitleText = issueTitleLabel.locator("label", { hasText: "Issue title" });
   await expect(issueTitle).toBeVisible();
   await expect(searchOptions).toBeVisible();
-  await expect(issueTitleLabel).toContainText("Issue title");
-  await expect(issueTitleLabel).toContainText("");
   expect(await issueTitleLabel.locator("button").count()).toBe(1);
-  const [searchOptionsBox, labelBox] = await Promise.all([
+  const [searchOptionsBox, labelTextBox] = await Promise.all([
     searchOptions.boundingBox(),
-    issueTitleLabel.boundingBox(),
+    issueTitleText.boundingBox(),
   ]);
   expect(searchOptionsBox).not.toBeNull();
-  expect(labelBox).not.toBeNull();
-  expect(searchOptionsBox.x).toBeGreaterThan(labelBox.x);
+  expect(labelTextBox).not.toBeNull();
+  expect(searchOptionsBox.x).toBeGreaterThanOrEqual(labelTextBox.x + labelTextBox.width);
+  expect(searchOptionsBox.x - (labelTextBox.x + labelTextBox.width)).toBeLessThanOrEqual(6);
   expect(searchOptionsBox.height).toBeLessThanOrEqual(16);
   await searchOptions.hover();
   const titleSwitch = page.getByRole("switch", { name: "Include Issue title in ComicVine search" });
