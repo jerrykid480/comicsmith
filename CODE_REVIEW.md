@@ -1,5 +1,10 @@
 # ComicForge Code Review Report
 
+## Current PR review scope, Rename Settings example parity
+
+The Settings live filename example previously duplicated token validation, padding, whitespace normalization, invalid-character removal, and extension handling in frontend `App.tsx`. It now calls `POST /api/comics/rename-example`, which invokes the existing backend `_rename_target` formatter. Rename preview and apply remain unchanged and continue using that formatter. Regression tests cover representative output, sanitization, padding, unsupported fields, and parity with an archive rename preview. CI and final diff review remain required before merge.
+
+
 ## PR #336, backend metadata and cross-volume consolidation
 
 The implementation moves final metadata update construction, generated Notes normalization, and change comparison from `auto_run_processor.py` into `services/metadata_comparison.py`. The filename-derived-field save exception remains explicit, so equal values can still be written when inspection says they came from filename fallback. The Metadata Editor retains local dirty-state rendering to avoid per-keystroke API calls, then calls `/api/comics/metadata-comparison` once at save time. The backend filters the final write set, including filename-derived values that must be written even when equal.

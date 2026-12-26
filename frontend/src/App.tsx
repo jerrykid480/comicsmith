@@ -48,38 +48,6 @@ function formatSize(bytes = 0) {
   return (bytes / (1024 * 1024)).toFixed(1) + " MiB";
 }
 
-function buildRenameExample(template: string, issuePadding: string, volumePadding: string) {
-  const values = {
-    series: "Batman",
-    year: "2024",
-    volume: "1",
-    issue: "12",
-    title: "The Dark Knight Returns",
-    publisher: "DC Comics",
-  };
-  const supportedFields = Object.keys(values);
-  const fields = [...template.matchAll(/\{([^{}]+)\}/g)].map((match) => match[1]);
-  const withoutSupportedFields = template.replace(/\{(?:series|year|volume|issue|title|publisher)\}/g, "");
-  if (!fields.length || fields.some((field) => !supportedFields.includes(field)) || /\{[^{}]*\}/.test(withoutSupportedFields)) {
-    return "Invalid filename format";
-  }
-
-  const rendered = template.replace(/\{(series|year|volume|issue|title|publisher)\}/g, (_match, field: string) => {
-    const value = values[field as keyof typeof values];
-    if (field === "issue") return value.padStart(Number(issuePadding), "0");
-    if (field === "volume") return value.padStart(Number(volumePadding), "0");
-    return value;
-  });
-  const filename = rendered
-    .replace(/\s+/g, " ")
-    .replace(/^[ .]+|[ .]+$/g, "")
-    .replace(/[<>:"/|?*]/g, "")
-    .replace(/\\/g, "")
-    .replace(/[\x00-\x1f]/g, "")
-    .replace(/[. ]+$/g, "");
-  return filename ? filename + ".cbz" : "No filename generated";
-}
-
 function AppContent() {
   const { startActivity, updateActivity, finishActivity } = useActivity();
   const [isDesktop, setIsDesktop] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 681px)").matches);
@@ -150,6 +118,7 @@ function AppContent() {
   const [renamePreview, setRenamePreview] = useState<any[]>([]);
   const [renameBusy, setRenameBusy] = useState(false);
   const [renameError, setRenameError] = useState<string | null>(null);
+  const [renameExample, setRenameExample] = useState("Generating example...");
   const [cacheStats, setCacheStats] = useState<CacheStats | null>(null);
   const [cacheBusy, setCacheBusy] = useState(false);
   const [cacheError, setCacheError] = useState<string | null>(null);
@@ -1353,6 +1322,35 @@ function AppContent() {
     return () => window.clearTimeout(timeout);
   }, [renameFormat, issuePadding, volumePadding, resultLayout, renameSettingsLoaded]);
 
+  useEffect(() => {
+    if (!renameSettingsLoaded) return;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(async () => {
+      try {
+        const response = await fetch("/api/comics/rename-example", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            format: renameFormat,
+            issue_padding: Number(issuePadding),
+            volume_padding: Number(volumePadding),
+          }),
+          signal: controller.signal,
+        });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.detail ?? "Unable to generate filename example.");
+        setRenameExample(String(payload.example ?? "No filename generated"));
+      } catch (reason) {
+        if (controller.signal.aborted) return;
+        setRenameExample(reason instanceof Error ? reason.message : "Unable to generate filename example.");
+      }
+    }, 200);
+    return () => {
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [renameFormat, issuePadding, volumePadding, renameSettingsLoaded]);
+
   async function saveAutoRepairSetting(enabled: boolean) {
     setAutoRepairSaving(true);
     setAutoRepairError(null);
@@ -1775,8 +1773,8 @@ function AppContent() {
                   }}>{`{${field}}`}</button>
                 ))}
               </div>
-              <p className="cache-location">Live example (sample metadata): <strong>{buildRenameExample(renameFormat, issuePadding, volumePadding)}</strong></p>
-              <p className="muted">The example updates as you change the format or padding. Missing metadata fields are left blank, and invalid filename characters are removed.</p>
+              <p className="cache-location">Live example (sample metadata): <strong>{renameExample}</strong></p>
+              <p className="muted">The example uses the same formatting and filename-safety rules as an actual rename. Missing sample metadata fields are left blank.</p>
             </div> : <div className="modal-content settings-section">
               <h3>Automatic metadata migration</h3>
               <p className="muted">When enabled, inspection automatically moves metadata from older embedded storage formats into the current ComicInfo.xml standard. Existing embedded metadata is migrated, not wiped.</p>
@@ -2539,8 +2537,8 @@ function AppContent() {
                   }}>{"{" + field + "}"}</button>
                 ))}
               </div>
-              <p className="cache-location">Live example: <strong>{buildRenameExample(renameFormat, issuePadding, volumePadding)}</strong></p>
-              <p className="muted">Missing metadata fields are left blank. Invalid filename characters are removed.</p>
+              <p className="cache-location">Live example: <strong>{renameExample}</strong></p>
+              <p className="muted">The example uses the same formatting and filename-safety rules as an actual rename.</p>
             </div>
             <footer className="modal-footer"><span>Preview will need refreshing after changes.</span><button className="primary-button" onClick={() => setRenameFormatEditorOpen(false)}>Done</button></footer>
           </section>

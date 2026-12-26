@@ -28,6 +28,8 @@ The primary runtime is intentionally simple: one API process, one in-process seq
 
 `services/metadata_comparison.py` owns the authoritative construction of final metadata updates, Notes provenance normalization, and change comparison used by Auto Run. It preserves populated baseline values when the proposal is blank, ignores only ComicForge-generated version/timestamp differences in Notes, and separately reports filename-derived values that must still be written. The Metadata Editor keeps local comparisons for immediate visual feedback, then sends the pending field updates to `/api/comics/metadata-comparison` before saving. The backend filters the final write set using the same comparison and filename-derived-field rules as Auto Run, without adding per-keystroke requests.
 
+The Rename Settings live example calls `POST /api/comics/rename-example`, which renders fixed sample metadata through the same `_rename_target` formatter used by rename preview and apply. The browser does not maintain a second copy of token validation, padding, or filename sanitization rules.
+
 ## 2. Runtime and API map
 
 ### Application startup
