@@ -163,7 +163,7 @@ PAGE_FIELDS = (
 def metadata_field_contract() -> dict[str, Any]:
     """Return JSON-safe field definitions shared by both metadata editors."""
     groups = []
-    for name in ("Issue", "Credits", "Story & Content", "Notes & Sources", "Technical & Pages"):
+    for name in ("Issue", "Credits", "Story & Content", "Technical & Pages", "Notes & Sources"):
         fields = [
             deepcopy(item)
             for item in FIELD_DEFINITIONS.values()
@@ -174,10 +174,17 @@ def metadata_field_contract() -> dict[str, Any]:
             "bulk_title": "Technical" if name == "Technical & Pages" else name,
             "fields": fields,
         })
+    bulk_groups = [
+        {"title": group["bulk_title"], "fields": deepcopy(group["fields"])}
+        for name in ("Issue", "Credits", "Story & Content", "Notes & Sources", "Technical & Pages")
+        for group in groups
+        if group["name"] == name
+    ]
     return {
         "schema_version": "2.0",
         "fields": [deepcopy(item) for item in FIELD_DEFINITIONS.values()],
         "groups": groups,
+        "bulk_groups": bulk_groups,
         "page_types": list(PAGE_TYPES),
         "page_fields": [deepcopy(dict(item)) for item in PAGE_FIELDS],
         "options": {

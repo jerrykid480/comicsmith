@@ -76,7 +76,9 @@ async function launchApp(page, options = {}) {
         { name: "Notes & Sources", bulk_title: "Notes & Sources", fields: makeFields("Notes & Sources", [["notes","Notes","textarea",true],["web","Web URL"],["community_rating","Community rating (0 to 5)"]]) },
         { name: "Technical & Pages", bulk_title: "Technical", fields: makeFields("Technical & Pages", [["black_and_white","Black and white","select",false,["Unknown","No","Yes"]],["manga","Manga","select",false,["Unknown","No","Yes","YesAndRightToLeft"]],["scan_information","Scan information","textarea",true]]) },
       ];
-      return json({ schema_version: "2.0", groups, fields: groups.flatMap(group => group.fields), page_types: ["FrontCover","InnerCover","Roundup","Story","Advertisement","Editorial","Letters","Preview","BackCover","Other","Deleted"], options: { format: ["Annual","Graphic Novel"], age_rating: ["Unknown","Teen"], black_and_white: ["Unknown","No","Yes"], manga: ["Unknown","No","Yes","YesAndRightToLeft"] } });
+      const bulk_groups = groups.map(group => ({ title: group.bulk_title, fields: group.fields }));
+      const editor_groups = [groups[0], groups[1], groups[2], groups[4], groups[3]];
+      return json({ schema_version: "2.0", groups: editor_groups, bulk_groups, fields: groups.flatMap(group => group.fields), page_types: ["FrontCover","InnerCover","Roundup","Story","Advertisement","Editorial","Letters","Preview","BackCover","Other","Deleted"], options: { format: ["Annual","Graphic Novel"], age_rating: ["Unknown","Teen"], black_and_white: ["Unknown","No","Yes"], manga: ["Unknown","No","Yes","YesAndRightToLeft"] } });
     }
     if (pathname === "/api/status") {
       return json({

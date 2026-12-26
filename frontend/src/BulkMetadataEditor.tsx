@@ -18,7 +18,7 @@ type Props = {
 
 export default function BulkMetadataEditor({ files, embedded = false, onClose, onSaved }: Props) {
   const { contract: metadataContract, error: metadataContractError } = useMetadataFieldContract();
-  const fieldGroups = (metadataContract?.groups ?? []).map((group) => ({ title: group.bulk_title, fields: group.fields.filter((field) => field.bulk_editable) }));
+  const fieldGroups = metadataContract?.bulk_groups ?? [];
   const { startActivity, updateActivity, finishActivity } = useActivity();
   const [selectedFields, setSelectedFields] = useState<Set<string>>(new Set());
   const [values, setValues] = useState<Record<string, string>>({});
