@@ -65,6 +65,19 @@ async function launchApp(page, options = {}) {
       body: JSON.stringify(payload),
     });
 
+    if (pathname === "/api/comics/metadata-fields") {
+      const makeFields = (group, fields) => fields.map(([field, label, control = "text", multiline = false, options = []]) => ({
+        field, label, group, xml_tag: field, control, multiline, editable: true, bulk_editable: true, ...(options.length ? { options } : {}),
+      }));
+      const groups = [
+        { name: "Issue", bulk_title: "Issue", fields: makeFields("Issue", [["series","Series"],["issue_number","Issue number"],["title","Issue title"],["volume","Volume"],["count","Series issue count"],["publisher","Publisher"],["imprint","Imprint"],["year","Year"],["month","Month"],["day","Day"],["format","Format","select",false,["Annual","Graphic Novel"]],["language","Language (ISO)"],["age_rating","Age rating","select",false,["Unknown","Teen"]],["alternate_series","Alternate series"],["alternate_number","Alternate number"],["alternate_count","Alternate count"]]) },
+        { name: "Credits", bulk_title: "Credits", fields: makeFields("Credits", [["writer","Writer"],["penciller","Penciller"],["inker","Inker"],["colorist","Colorist"],["letterer","Letterer"],["cover_artist","Cover artist"],["editor","Editor"]]) },
+        { name: "Story & Content", bulk_title: "Story & Content", fields: makeFields("Story & Content", [["summary","Summary","richtext",true],["genre","Genre"],["characters","Characters"],["teams","Teams"],["locations","Locations"],["story_arc","Story arc"],["series_group","Series group"],["main_character_or_team","Main character or team"],["review","Review","textarea",true]]) },
+        { name: "Notes & Sources", bulk_title: "Notes & Sources", fields: makeFields("Notes & Sources", [["notes","Notes","textarea",true],["web","Web URL"],["community_rating","Community rating (0 to 5)"]]) },
+        { name: "Technical & Pages", bulk_title: "Technical", fields: makeFields("Technical & Pages", [["black_and_white","Black and white","select",false,["Unknown","No","Yes"]],["manga","Manga","select",false,["Unknown","No","Yes","YesAndRightToLeft"]],["scan_information","Scan information","textarea",true]]) },
+      ];
+      return json({ schema_version: "2.0", groups, fields: groups.flatMap(group => group.fields), page_types: ["FrontCover","InnerCover","Roundup","Story","Advertisement","Editorial","Letters","Preview","BackCover","Other","Deleted"], options: { format: ["Annual","Graphic Novel"], age_rating: ["Unknown","Teen"], black_and_white: ["Unknown","No","Yes"], manga: ["Unknown","No","Yes","YesAndRightToLeft"] } });
+    }
     if (pathname === "/api/status") {
       return json({
         name: "ComicForge",

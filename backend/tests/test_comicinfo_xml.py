@@ -212,3 +212,18 @@ def test_save_rejects_invalid_retained_page_double_page_boolean() -> None:
     )
     with pytest.raises(ComicInfoXmlError, match="DoublePage must be"):
         update_comicinfo_xml(xml, {"title": "Issue"})
+
+
+def test_metadata_contract_matches_supported_comicinfo_fields() -> None:
+    from archive_manager.services.metadata_contract import FIELD_DEFINITIONS, FIELD_TAGS, metadata_field_contract
+    contract = metadata_field_contract()
+    assert contract["schema_version"] == "2.0"
+    assert {field["field"] for field in contract["fields"]} == set(FIELD_DEFINITIONS)
+    grouped = [field["field"] for group in contract["groups"] for field in group["fields"]]
+    assert len(grouped) == len(set(grouped))
+    assert set(grouped) == {name for name, definition in FIELD_DEFINITIONS.items() if definition["editable"]}
+    assert all(definition["xml_tag"] == FIELD_TAGS[name] for name, definition in FIELD_DEFINITIONS.items())
+    assert contract["options"]["black_and_white"] == ["Unknown", "No", "Yes"]
+    assert contract["options"]["manga"] == ["Unknown", "No", "Yes", "YesAndRightToLeft"]
+    assert "FrontCover" in contract["page_types"]
+    assert "page_count" not in grouped

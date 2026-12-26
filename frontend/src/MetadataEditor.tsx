@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Eraser, ImagePlus, Save, Tag, Trash2, Undo2, X } from "lucide-react";
-import { metadataFieldGroups as groups, formatOptions } from "./shared/metadataFields";
+import { useMetadataFieldContract } from "./shared/metadataContract";
 import { normalizeProductNotes } from "./shared/productProvenance";
 import type { ComicInspection as Inspection, ComicMetadata } from "./shared/comicTypes";
 import ConfirmDialog from "./ConfirmDialog";
@@ -45,8 +45,7 @@ type Props = {
   onSaved: (inspection: Inspection, savedPath?: string, coverReplaced?: boolean) => void;
 };
 
-const tabs = ["Issue", "Credits", "Story & Content", "Technical & Pages", "Notes & Sources"] as const;
-type Tab = typeof tabs[number];
+type Tab = string;
 
 const summaryAllowedTags = new Set(["P", "BR", "B", "STRONG", "I", "EM", "U", "UL", "OL", "LI", "BLOCKQUOTE", "A"]);
 const summaryDropTags = new Set(["SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED", "SVG", "MATH", "TEMPLATE"]);
@@ -83,8 +82,6 @@ function sanitizeSummaryHtml(html: string): string {
   return clean.textContent?.trim() ? clean.innerHTML : "";
 }
 
-const pageTypes = ["FrontCover", "InnerCover", "Roundup", "Story", "Advertisement", "Editorial", "Letters", "Preview", "BackCover", "Other", "Deleted"];
-
 function formatArchiveWriteMethod(payload: { write_method?: string; write_priority?: string }): string {
   return `Method: ${payload.write_method ?? "Not reported"} (${payload.write_priority ?? "Not reported"})`;
 }
@@ -105,12 +102,17 @@ export function normalizePages(metadata: ComicMetadata, pageNames: string[]): Co
 }
 
 export default function MetadataEditor({ path, productName, archiveType, metadata, metadataSource, filenameDerivedFields: filenameDerivedFieldsProp, pageNames, coverEntry, proposedMetadata, seriesYear, pendingDraft, saveRequest = 0, tagsActionRequest = null, onDraftChange, onSaved }: Props) {
+  const { contract: metadataContract, error: metadataContractError } = useMetadataFieldContract();
+  const groups = Object.fromEntries((metadataContract?.groups ?? []).map((group) => [group.name, group.fields]));
+  const tabs = (metadataContract?.groups ?? []).map((group) => group.name);
+  const fieldDefinitions = Object.fromEntries((metadataContract?.fields ?? []).map((field) => [field.field, field]));
+  const pageTypes = metadataContract?.page_types ?? [];
   const filenameDerivedFields = useMemo(
     () => new Set(filenameDerivedFieldsProp ?? (metadataSource === "Filename" ? Object.keys(metadata ?? {}) : [])),
     [filenameDerivedFieldsProp, metadataSource, metadata],
   );
   const initialPages = useMemo(() => normalizePages(metadata, pageNames), [metadata, pageNames]);
-  const editableFields = [...Object.values(groups).flat().map((item) => item.field), "black_and_white", "manga", "scan_information"];
+  const editableFields = (metadataContract?.fields ?? []).filter((field) => field.editable).map((field) => field.field);
   const createInitialDraft = () => Object.fromEntries(editableFields.map((field) => [field, String(metadata?.[field] ?? "")]));
   const [activeTab, setActiveTab] = useState<Tab>("Issue");
   const [tagsMenuOpen, setTagsMenuOpen] = useState(false);
@@ -129,13 +131,17 @@ export default function MetadataEditor({ path, productName, archiveType, metadat
   const suppressDraftSyncRef = useRef(false);
   useEffect(() => {
     if (pendingDraft) return;
-    setDraft(createInitialDraft());
+    const initialDraft = createInitialDraft();
+    const proposedEntries = Object.entries(proposedMetadata ?? {}).filter(([, value]) => value.trim());
+    for (const [field, value] of proposedEntries) initialDraft[field] = value;
+    setDraft(initialDraft);
+    setSelectedProposalFields(new Set(proposedEntries.map(([field]) => field)));
     setPages(initialPages);
     setPagesTouched(false);
     setReplacementCover(null);
     setFilenameSuggestionsDismissed(false);
     setSelectedProposalFields(new Set());
-  }, [path, metadata, initialPages]);
+  }, [path, metadata, initialPages, metadataContract]);
   useEffect(() => {
     if (!proposedMetadata) return;
     const proposedEntries = Object.entries(proposedMetadata).filter(([, value]) => value.trim());
@@ -232,7 +238,7 @@ export default function MetadataEditor({ path, productName, archiveType, metadat
     if (tab === "Technical & Pages" && pagesTouched) return true;
     const fields = tab === "Technical & Pages"
       ? ["black_and_white", "manga", "scan_information"]
-      : groups[tab].map(({ field }) => field);
+      : (groups[tab] ?? []).map(({ field }) => field);
     return fields.some((field) => changedFields.some(([changedField]) => changedField === field)
       || (filenameDerivedFields.has(field) && Boolean(String(draft[field] ?? "").trim()))
       || (selectedProposalFields.has(field) && hasProposal(field)));
@@ -502,6 +508,9 @@ export default function MetadataEditor({ path, productName, archiveType, metadat
     setPagesTouched(true);
   }
 
+  if (metadataContractError) return <p className="error-message" role="alert">{metadataContractError}</p>;
+  if (!metadataContract) return <p className="muted" role="status">Loading metadata field definitions...</p>;
+
   return (
     <section className="metadata-editor" aria-label="ComicInfo metadata editor">
       <div className="metadata-editor-toolbar">
@@ -518,7 +527,7 @@ export default function MetadataEditor({ path, productName, archiveType, metadat
       </nav>
       {activeTab !== "Technical & Pages" ? (
         <div className="metadata-editor-fields">
-          {groups[activeTab].map(({ field, label, multiline }) => (
+          {(groups[activeTab] ?? []).map(({ field, label, multiline, control, options = [] }) => (
             <div className={multiline ? "metadata-editor-field wide" : "metadata-editor-field"} key={field}>
               <div className="metadata-field-label">
                 <label id={`metadata-label-${field}`} htmlFor={`metadata-field-${field}`}>{label}</label>
@@ -539,11 +548,11 @@ export default function MetadataEditor({ path, productName, archiveType, metadat
                       style={{ minHeight: 112, padding: "10px 12px", border: "1px solid var(--border-color, #555)", borderRadius: 6, overflowY: "auto", lineHeight: 1.5 }}
                     />
                   : <textarea id={`metadata-field-${field}`} className={valueClass(field)} rows={field === "review" || field === "notes" ? 4 : 2} value={draft[field] ?? ""} onChange={(event) => updateField(field, event.target.value)} />
-                : field === "format"
+                : control === "select"
                   ? <select id={`metadata-field-${field}`} className={valueClass(field)} value={draft[field] ?? ""} onChange={(event) => updateField(field, event.target.value)}>
                       <option value="">Not set</option>
-                      {draft.format && !formatOptions.includes(draft.format) && <option value={draft.format}>{draft.format} (existing value)</option>}
-                      {formatOptions.map((format) => <option key={format} value={format}>{format}</option>)}
+                      {draft[field] && !options.includes(draft[field]) && <option value={draft[field]}>{draft[field]} (existing value)</option>}
+                      {options.map((option) => <option key={option} value={option}>{option}</option>)}
                     </select>
                   : <input id={`metadata-field-${field}`} className={valueClass(field)} value={draft[field] ?? ""} onChange={(event) => updateField(field, event.target.value)} />}
             </div>
@@ -556,8 +565,8 @@ export default function MetadataEditor({ path, productName, archiveType, metadat
             <button ref={replaceCoverTriggerRef} type="button" className="secondary-button" disabled={saving} onClick={() => setReplaceCoverOpen(true)}><ImagePlus size={15} /> Replace Cover</button>
           </div>
           <div className="metadata-editor-fields">
-            <label className="metadata-editor-field"><span className="metadata-field-label">Black and white{hasProposal("black_and_white") && <span className="metadata-proposal-toggle"><input type="checkbox" checked={selectedProposalFields.has("black_and_white")} onChange={(event) => toggleProposal("black_and_white", event.target.checked)} /> Use match</span>}</span><select className={valueClass("black_and_white")} value={draft.black_and_white ?? String(metadata?.black_and_white ?? "Unknown")} onChange={(event) => updateField("black_and_white", event.target.value)}><option value="">Not set</option><option>Unknown</option><option>No</option><option>Yes</option></select></label>
-            <label className="metadata-editor-field"><span className="metadata-field-label">Manga{hasProposal("manga") && <span className="metadata-proposal-toggle"><input type="checkbox" checked={selectedProposalFields.has("manga")} onChange={(event) => toggleProposal("manga", event.target.checked)} /> Use match</span>}</span><select className={valueClass("manga")} value={draft.manga ?? String(metadata?.manga ?? "Unknown")} onChange={(event) => updateField("manga", event.target.value)}><option value="">Not set</option><option>Unknown</option><option>No</option><option>Yes</option><option>YesAndRightToLeft</option></select></label>
+            <label className="metadata-editor-field"><span className="metadata-field-label">Black and white{hasProposal("black_and_white") && <span className="metadata-proposal-toggle"><input type="checkbox" checked={selectedProposalFields.has("black_and_white")} onChange={(event) => toggleProposal("black_and_white", event.target.checked)} /> Use match</span>}</span><select className={valueClass("black_and_white")} value={draft.black_and_white ?? String(metadata?.black_and_white ?? "Unknown")} onChange={(event) => updateField("black_and_white", event.target.value)}><option value="">Not set</option>{(fieldDefinitions.black_and_white?.options ?? []).map((value) => <option key={value}>{value}</option>)}</select></label>
+            <label className="metadata-editor-field"><span className="metadata-field-label">Manga{hasProposal("manga") && <span className="metadata-proposal-toggle"><input type="checkbox" checked={selectedProposalFields.has("manga")} onChange={(event) => toggleProposal("manga", event.target.checked)} /> Use match</span>}</span><select className={valueClass("manga")} value={draft.manga ?? String(metadata?.manga ?? "Unknown")} onChange={(event) => updateField("manga", event.target.value)}><option value="">Not set</option>{(fieldDefinitions.manga?.options ?? []).map((value) => <option key={value}>{value}</option>)}</select></label>
 
             <label className="metadata-editor-field wide"><span className="metadata-field-label">Scan information{hasProposal("scan_information") && <span className="metadata-proposal-toggle"><input type="checkbox" checked={selectedProposalFields.has("scan_information")} onChange={(event) => toggleProposal("scan_information", event.target.checked)} /> Use match</span>}</span><textarea className={valueClass("scan_information")} rows={3} value={draft.scan_information ?? String(metadata?.scan_information ?? "")} onChange={(event) => updateField("scan_information", event.target.value)} /></label>
           </div>

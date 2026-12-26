@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useActivity } from "./activity/ActivityContext";
 import ConfirmDialog from "./ConfirmDialog";
 import { CheckCircle2, X } from "lucide-react";
-import { bulkMetadataFieldGroups as fieldGroups, formatOptions } from "./shared/metadataFields";
+import { useMetadataFieldContract } from "./shared/metadataContract";
 import { runBatch } from "./shared/batchProcessing";
 import type { ComicInspection as Inspection } from "./shared/comicTypes";
 
@@ -17,6 +17,8 @@ type Props = {
 
 
 export default function BulkMetadataEditor({ files, embedded = false, onClose, onSaved }: Props) {
+  const { contract: metadataContract, error: metadataContractError } = useMetadataFieldContract();
+  const fieldGroups = (metadataContract?.groups ?? []).map((group) => ({ title: group.bulk_title, fields: group.fields.filter((field) => field.bulk_editable) }));
   const { startActivity, updateActivity, finishActivity } = useActivity();
   const [selectedFields, setSelectedFields] = useState<Set<string>>(new Set());
   const [values, setValues] = useState<Record<string, string>>({});
@@ -122,6 +124,9 @@ export default function BulkMetadataEditor({ files, embedded = false, onClose, o
   const successCount = results.filter((result) => result.ok).length;
   const failureCount = results.length - successCount;
 
+  if (metadataContractError) return <p className="error-message" role="alert">{metadataContractError}</p>;
+  if (!metadataContract) return <p className="muted" role="status">Loading metadata field definitions...</p>;
+
   return (
     <div className={embedded ? "bulk-edit-embedded" : "modal-backdrop bulk-edit-backdrop"} role={embedded ? undefined : "presentation"} onMouseDown={(event) => { if (!embedded && event.target === event.currentTarget && !saving) onClose(); }}>
       <section className={"detail-modal bulk-edit-modal" + (embedded ? " workspace-embedded-modal" : "")} role="dialog" aria-modal={!embedded} aria-labelledby="bulk-edit-title">
@@ -141,23 +146,18 @@ export default function BulkMetadataEditor({ files, embedded = false, onClose, o
             <section className="bulk-edit-group" key={group.title}>
               <h3>{group.title}</h3>
               <div className="bulk-edit-grid">
-                {group.fields.map(({ field, label }) => (
-                  <label className={"bulk-edit-field" + (field === "summary" || field === "review" || field === "notes" || field === "scan_information" ? " wide" : "")} key={field}>
+                {group.fields.map(({ field, label, control, multiline, options = [] }) => (
+                  <label className={"bulk-edit-field" + (multiline ? " wide" : "")} key={field}>
                     <span className="bulk-edit-field-heading">
                       <input type="checkbox" checked={selectedFields.has(field)} onChange={(event) => toggleField(field, event.target.checked)} disabled={saving || finished} />
                       {label}
                     </span>
-                    {field === "format" ? (
+                    {control === "select" ? (
                       <select value={values[field] ?? ""} onChange={(event) => setValues((current) => ({ ...current, [field]: event.target.value }))} disabled={!selectedFields.has(field) || saving || finished}>
                         <option value="">Clear this field</option>
-                        {formatOptions.map((format) => <option key={format} value={format}>{format}</option>)}
+                        {options.map((value) => <option key={value} value={value}>{value}</option>)}
                       </select>
-                    ) : field === "black_and_white" || field === "manga" ? (
-                      <select value={values[field] ?? ""} onChange={(event) => setValues((current) => ({ ...current, [field]: event.target.value }))} disabled={!selectedFields.has(field) || saving || finished}>
-                        <option value="">Clear this field</option>
-                        {(field === "manga" ? ["Unknown", "No", "Yes", "YesAndRightToLeft"] : ["Unknown", "No", "Yes"]).map((value) => <option key={value} value={value}>{value}</option>)}
-                      </select>
-                    ) : field === "summary" || field === "review" || field === "notes" || field === "scan_information" ? (
+                    ) : multiline ? (
                       <textarea rows={3} value={values[field] ?? ""} onChange={(event) => setValues((current) => ({ ...current, [field]: event.target.value }))} disabled={!selectedFields.has(field) || saving || finished} placeholder="Leave blank to clear" />
                     ) : (
                       <input value={values[field] ?? ""} onChange={(event) => setValues((current) => ({ ...current, [field]: event.target.value }))} disabled={!selectedFields.has(field) || saving || finished} placeholder="Leave blank to clear" />

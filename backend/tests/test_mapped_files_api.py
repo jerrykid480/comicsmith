@@ -1008,3 +1008,12 @@ def test_rename_example_and_archive_preview_share_the_same_filename_rules(tmp_pa
     assert preview.status_code == 200
     assert example.json()["example"] == "Batman v01 #012.cbz"
     assert preview.json()["results"][0]["new_name"] == "Batman v01 #001.cbz"
+
+
+def test_metadata_fields_endpoint_returns_shared_contract() -> None:
+    response = client.get("/api/comics/metadata-fields")
+    assert response.status_code == 200
+    contract = response.json()
+    assert contract["schema_version"] == "2.0"
+    assert any(field["field"] == "community_rating" for field in contract["fields"])
+    assert any(field["field"] == "black_and_white" for field in contract["groups"][-1]["fields"])
