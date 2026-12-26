@@ -4,8 +4,6 @@
 
 The Open files and Open dir buttons are rendered in the Select files heading and have working handlers. Their absence on mobile is caused by a later `@media (max-width:680px)` rule that applies `display:none !important` to the shared `.select-files-actions` container, overriding the earlier mobile grid layout. The correction removes only that hide rule, retaining the existing two-column mobile layout and the separate mobile bulk-control visibility rules. A Playwright regression sets a 390x844 viewport, asserts both buttons are visible, and opens each picker. CI verification is pending with the pull request.
 
-# ComicForge Code Review Report
-
 ## PR #338, Rename Settings example parity
 
 The Settings live filename example previously duplicated token validation, padding, whitespace normalization, and invalid-character removal in frontend `App.tsx`. Both desktop and mobile Settings layouts now call `POST /api/comics/rename-example`, which renders fixed sample metadata through the existing backend `_rename_target` formatter. Rename preview and apply continue to use that same formatter. The actual rename operation, saved settings, supported tokens, and filename rules are unchanged. Regression tests cover sample output, issue and volume padding, filename cleanup, unsupported fields, and parity with a real archive rename preview. The final diff modified eight intended files, contained no deletions or unrelated changes, and passed all seven PR CI jobs in run #1607. PR #338 merged as `29780548a272e2a342f83144eb82bd4a330a225a`; post-merge run #1608 passed all seven jobs and built/published the Docker image. The push-event Docker smoke test was skipped by workflow design.

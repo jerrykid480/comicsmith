@@ -1,6 +1,6 @@
 # ComicForge Roadmap
 
-**Status:** Refreshed 2026-12-26 against `main` at `29780548a272e2a342f83144eb82bd4a330a225a`, after merged PR #338. PR Application CI run #1607 and post-merge run #1608 passed all seven jobs. The post-merge workflow built and published the Docker image; its push-event smoke test was skipped by workflow design. ComicVine initial Title query composition and the hover/focus preference popover correction are complete in merged PR #331. All seven PR Application CI jobs passed in run #1560, and all seven post-merge Application CI jobs passed in run #1561. The post-merge workflow published the Docker image; its push-event smoke test was skipped by workflow design.
+**Status:** Refreshed 2026-12-26 against `main` at `c9938960fee7de4a47a5dff42270f9bfcee6207e`, after merged PR #344. All seven PR and post-merge Application CI jobs for PR #344 passed; the post-merge workflow built and published the Docker image, with its push-event smoke test skipped by design. The mobile Home Open files/Open dir visibility correction is in progress in a follow-up PR.
 
 This roadmap intentionally does not carry forward the old six-phase audit plan or architecture experiments. Their current scope and relevance have not been verified.
 
