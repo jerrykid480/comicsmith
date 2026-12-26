@@ -1016,4 +1016,4 @@ def test_metadata_fields_endpoint_returns_shared_contract() -> None:
     contract = response.json()
     assert contract["schema_version"] == "2.0"
     assert any(field["field"] == "community_rating" for field in contract["fields"])
-    assert any(field["field"] == "black_and_white" for field in contract["groups"][-1]["fields"])
+    assert any(field["field"] == "black_and_white" for group in contract["groups"] if group["name"] == "Technical & Pages" for field in group["fields"])
