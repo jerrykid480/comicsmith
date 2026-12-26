@@ -1,6 +1,6 @@
 # ComicForge Roadmap
 
-**Status:** Refreshed 2026-12-26 against `main` at `1e02866129c616717a5761b302def1c632b2666d`, after merged PR #345. All seven PR checks for PR #345 passed, and post-merge Application CI run #52000327639 passed. The mobile Home file-picker visibility correction is complete. The mobile Activity Center full-screen overlay correction is in progress.
+**Status:** Refreshed 2026-12-26 against `main` at `5d777406f0707b2e06c0594680c99022ddd0dc3d`, after merged PR #346. PR #345 and #346 passed all required checks; post-merge Application CI run #52001549914 for PR #346 is queued. The mobile Home picker and Activity Center full-screen fixes are complete. PR #347 removes the redundant Done button from Replace Cover.
 
 This roadmap intentionally does not carry forward the old six-phase audit plan or architecture experiments. Their current scope and relevance have not been verified.
 
@@ -23,6 +23,10 @@ Items should be added only after:
 - Dependencies and acceptance criteria are clear.
 
 ## Recently completed
+
+**Mobile Activity Center full-screen overlay** completed in merged PR #346 (`5d777406f0707b2e06c0594680c99022ddd0dc3d`). The modal is portaled outside the sticky header and fills the mobile viewport. All seven PR checks passed; post-merge Application CI run #52001549914 is queued.
+
+**Replace Cover modal Done action removal** is in progress in PR #347. The redundant Done button is removed while the footer status remains; users close with the existing header X, Escape, or backdrop click. Closing continues to preserve the staged replacement image until saved or explicitly removed.
 
 **Mobile Activity Center full-screen overlay** is in progress. The sticky mobile header applies `backdrop-filter`, which traps the Activity Center fixed overlay because it is rendered inside the header. The correction portals the modal to `document.body`, gives it a full-viewport mobile layout, and adds a Playwright regression for the overlay bounds and portal placement.
 

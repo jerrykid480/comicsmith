@@ -1,3 +1,7 @@
+**PR #347, Remove redundant Replace Cover Done action:** In progress. The Done button is removed while the footer status and existing close controls remain. The regression verifies the button is absent and that closing/reopening preserves the staged replacement.
+
+**PR #346, Mobile Activity Center full-screen overlay:** Merged as `5d777406f0707b2e06c0594680c99022ddd0dc3d`. All seven PR checks passed. Post-merge Application CI run [#52001549914](https://github.com/jerrykid480/comicforge/actions/runs/52001549914) is queued.
+
 **PR #345** is merged as `1e02866129c616717a5761b302def1c632b2666d`. The mobile Home Open files and Open dir buttons are visible and usable again. All seven PR checks passed, and post-merge Application CI run [#52000327639](https://github.com/jerrykid480/comicforge/actions/runs/52000327639) passed.
 
 **Mobile Activity Center overlay:** Follow-up in progress. The modal is currently rendered inside the sticky mobile header, whose `backdrop-filter` constrains fixed-position descendants to the header. The correction portals the overlay to `document.body` and makes the mobile dialog fill the viewport, with a Playwright regression for the 390x844 layout.

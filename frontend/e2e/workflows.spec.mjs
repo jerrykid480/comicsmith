@@ -384,6 +384,7 @@ test("Replace Cover accepts modal-wide paste without focus and preserves browse 
   await page.getByRole("button", { name: "Replace Cover" }).click();
   const modal = page.getByRole("dialog", { name: "Replace Cover" });
   await expect(modal).toBeVisible();
+  await expect(modal.getByRole("button", { name: "Done" })).toHaveCount(0);
   await expect(modal.getByAltText("Current comic cover")).toBeVisible();
   const imageBytes = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jXioAAAAASUVORK5CYII=", "base64");
   const [chooser] = await Promise.all([page.waitForEvent("filechooser"), modal.getByRole("button", { name: "Browse Image" }).click()]);
@@ -479,7 +480,7 @@ test("saved cover replacement refreshes the workspace cover preview thumbnail an
   const [chooser] = await Promise.all([page.waitForEvent("filechooser"), modal.getByRole("button", { name: "Browse Image" }).click()]);
   await chooser.setFiles({ name: "replacement.png", mimeType: "image/png", buffer: imageBytes });
   await expect(modal.getByAltText("Selected replacement cover")).toBeVisible();
-  await modal.getByRole("button", { name: "Done" }).click();
+  await modal.getByRole("button", { name: "Close Replace Cover" }).click();
 
   const coverActionRow = page.locator(".metadata-cover-action");
   await expect(coverActionRow).toHaveClass(/has-replacement/);
