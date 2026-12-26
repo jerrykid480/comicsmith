@@ -561,6 +561,8 @@ test("Title search preference sits beside the Issue title label, persists, and c
   await expect(titleSwitch).toBeVisible();
   await titleSwitch.hover();
   await expect(titleSwitch).toBeVisible();
+  await titleSwitch.hover();
+  await expect(titleSwitch).toBeVisible();
   await expect(titleSwitch).toBeChecked();
   await expect(page.getByRole("switch", { name: /Year.*ComicVine search/ })).toHaveCount(0);
 
@@ -599,6 +601,30 @@ test("Title search preference sits beside the Issue title label, persists, and c
   expect(initialSearch.body.provider_query).toBe("Batman 2024");
   expect(initialSearch.body.title).toBe("Night of the Owls");
   expect(initialSearch.body).not.toHaveProperty("include_title_in_query");
+});
+
+
+test("Title search preference opens by tap on mobile and closes after outside tap or selection", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const state = await launchApp(page);
+  await openComic(page);
+  const searchOptions = page.getByRole("button", { name: "ComicVine search options" });
+  const titleSwitch = page.getByRole("switch", { name: "Include Issue title in ComicVine search" });
+  await expect(searchOptions).toBeVisible();
+  await expect(searchOptions).toHaveAttribute("aria-expanded", "false");
+  await expect(titleSwitch).not.toBeVisible();
+  await searchOptions.tap();
+  await expect(searchOptions).toHaveAttribute("aria-expanded", "true");
+  await expect(titleSwitch).toBeVisible();
+  await page.locator("body").tap({ position: { x: 12, y: 12 } });
+  await expect(searchOptions).toHaveAttribute("aria-expanded", "false");
+  await expect(titleSwitch).not.toBeVisible();
+  await searchOptions.tap();
+  await expect(titleSwitch).toBeVisible();
+  await titleSwitch.tap();
+  await expect.poll(() => state.settings.comicvine_search_include_title).toBe(false);
+  await expect(searchOptions).toHaveAttribute("aria-expanded", "false");
+  await expect(titleSwitch).not.toBeVisible();
 });
 
 test("Auto Migration setting is saved from the Inspection settings section", async ({ page }) => {
