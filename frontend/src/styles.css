@@ -1448,13 +1448,7 @@ input[type="checkbox"] { accent-color: #d97735; width: 15px; height: 15px; curso
 }
 
 
-/* Keep mobile Home and Edit focused by hiding redundant header and bulk controls. */
-@media (max-width:680px) {
-  .select-files-actions {
-    display:none !important;
-  }
-}
-
+/* Keep redundant bulk controls out of the compact mobile Home and Edit views. */
 @media (max-width:680px) {
   .bulk-selection-toolbar > button:not(.pending-save-all-button):not(.select-all-files-button):not(.clear-file-selection-button) {
     display:none !important;
