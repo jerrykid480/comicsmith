@@ -2,7 +2,7 @@
 
 ## Current PR review scope, Rename Settings example parity
 
-The Settings live filename example previously duplicated token validation, padding, whitespace normalization, invalid-character removal, and extension handling in frontend `App.tsx`. It now calls `POST /api/comics/rename-example`, which invokes the existing backend `_rename_target` formatter. Rename preview and apply remain unchanged and continue using that formatter. Regression tests cover representative output, sanitization, padding, and unsupported fields. CI and final diff review remain required before merge.
+The Settings live filename example previously duplicated token validation, padding, whitespace normalization, invalid-character removal, and extension handling in frontend `App.tsx`. It now calls `POST /api/comics/rename-example`, which invokes the existing backend `_rename_target` formatter. Rename preview and apply remain unchanged and continue using that formatter. Regression tests cover representative output, sanitization, padding, unsupported fields, and parity with an archive rename preview. CI and final diff review remain required before merge.
 
 
 ## PR #336, backend metadata and cross-volume consolidation

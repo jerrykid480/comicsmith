@@ -958,13 +958,13 @@ def test_move_series_normalization_preserves_words_and_punctuation() -> None:
 
 def test_rename_example_uses_the_shared_backend_formatter() -> None:
     response = client.post("/api/comics/rename-example", json={
-        "format": "{series} #{issue} ({year})",
+        "format": "{series} v{volume} #{issue} ({year})",
         "issue_padding": 3,
         "volume_padding": 2,
     })
 
     assert response.status_code == 200
-    assert response.json() == {"example": "Batman #012 (2024).cbz"}
+    assert response.json() == {"example": "Batman v01 #012 (2024).cbz"}
 
 
 def test_rename_example_applies_backend_filename_cleanup_and_padding() -> None:
@@ -985,3 +985,26 @@ def test_rename_example_rejects_unsupported_fields() -> None:
 
     assert response.status_code == 400
     assert "supported filename fields" in response.json()["detail"]
+
+
+def test_rename_example_and_archive_preview_share_the_same_filename_rules(tmp_path: Path, monkeypatch) -> None:
+    source = tmp_path / "Batman.cbz"
+    make_cbz(source)
+    monkeypatch.setenv("ARCHIVE_MANAGER_COMICS_DIR", str(tmp_path))
+
+    example = client.post("/api/comics/rename-example", json={
+        "format": "{series} v{volume} #{issue}",
+        "issue_padding": 3,
+        "volume_padding": 2,
+    })
+    preview = client.post("/api/comics/rename-preview", json={
+        "paths": [source.name],
+        "format": "{series} v{volume} #{issue}",
+        "issue_padding": 3,
+        "volume_padding": 2,
+    })
+
+    assert example.status_code == 200
+    assert preview.status_code == 200
+    assert example.json()["example"] == "Batman v01 #012.cbz"
+    assert preview.json()["results"][0]["new_name"] == "Batman v01 #001.cbz"

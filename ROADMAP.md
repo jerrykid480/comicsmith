@@ -22,11 +22,11 @@ Items should be added only after:
 - Previously rejected decisions have been checked in [DECISIONS.md](DECISIONS.md).
 - Dependencies and acceptance criteria are clear.
 
+## Work in progress
+
+**Rename Settings example parity**: the live example is being changed to call the backend formatter used by rename preview and apply. The existing rename operation and filename rules remain unchanged. Regression coverage covers sample output, padding, sanitization, unsupported tokens, and parity with archive preview.
+
 ## Recently completed
-
-**Rename Settings example parity**: the live example now calls the backend formatter used by rename preview and apply, removing the independent frontend formatter. The existing rename operation and filename rules are unchanged. Regression coverage verifies sample output, padding, sanitization, and unsupported tokens.
-
-
 
 **Backend metadata comparison and cross-volume orchestration** completed in merged PR #336 (`3d2841974d43915b2adaf4b9fcb2dd489ffb1ba4`). Auto Run and the Metadata Editor now use one backend metadata comparison service, with the Editor retaining local immediate feedback and confirming the final write set at save time. Manual identification and Auto Run use the same backend cross-volume qualification, batch search, and selection orchestration while retaining their separate review and job lifecycles. PR Application CI run [#51984192269](https://github.com/jerrykid480/comicforge/actions/runs/51984192269) and post-merge run [#51984484611](https://github.com/jerrykid480/comicforge/actions/runs/51984484611), run #1601 and #1602, passed all seven jobs. The post-merge workflow built and published the Docker image; its push-event smoke test was skipped by design.
 
