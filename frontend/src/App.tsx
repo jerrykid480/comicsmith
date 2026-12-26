@@ -1538,16 +1538,6 @@ function AppContent() {
     </>
   ) : (
     <>
-      <div className="comicvine-search-preference">
-        <button type="button" className="comicvine-search-preference-trigger" aria-label="ComicVine search options" title="ComicVine search options"><Search size={18} /></button>
-        <div className="comicvine-search-preference-popover">
-          <label>
-            <span>Include Title</span>
-            <input type="checkbox" role="switch" aria-label="Include Issue title in ComicVine search" checked={comicVineSearchIncludeTitle} disabled={!renameSettingsLoaded || comicVineSearchTitleSaving} onChange={(event) => { void saveComicVineSearchPreference(event.target.checked); }} />
-          </label>
-          {comicVineSearchPreferenceError && <p role="alert">{comicVineSearchPreferenceError}</p>}
-        </div>
-      </div>
       <button type="button" disabled={!activeResult?.ok || !activeResult.inspection || identifyBusy} onClick={() => { void startIdentify(); }}><Sparkles size={18} /><span>Identify</span></button>
       <button type="button" onClick={() => setEditTagsMenuOpen(true)}><Tag size={18} /><span>Tags</span></button>
       <button type="button" disabled={!activeResult?.ok || !activeResult.inspection || !pendingMetadataChanges[activeResult.path] || savingAllPending} onClick={() => setEditSaveRequest((current) => current + 1)}><Save size={18} /><span>Save</span></button>
@@ -2016,6 +2006,16 @@ function AppContent() {
                         pageNames={activePageNames}
                         coverEntry={activeResult.inspection.cover_entry ?? null}
                         proposedMetadata={identifiedMatch?.comicPath === activeResult.path ? identifiedMatch.metadata : null}
+                        issueTitleSearchControl={<div className="comicvine-search-preference metadata-title-search-preference">
+                          <button type="button" className="comicvine-search-preference-trigger" aria-label="ComicVine search options" title="ComicVine search options"><Search size={12} /></button>
+                          <div className="comicvine-search-preference-popover">
+                            <label>
+                              <span>Include Title</span>
+                              <input type="checkbox" role="switch" aria-label="Include Issue title in ComicVine search" checked={comicVineSearchIncludeTitle} disabled={!renameSettingsLoaded || comicVineSearchTitleSaving} onChange={(event) => { void saveComicVineSearchPreference(event.target.checked); }} />
+                            </label>
+                            {comicVineSearchPreferenceError && <p role="alert">{comicVineSearchPreferenceError}</p>}
+                          </div>
+                        </div>}
                         seriesYear={identifiedMatch?.comicPath === activeResult.path ? String(identifiedMatch.volume?.start_year ?? "") : null}
                         pendingDraft={pendingMetadataChanges[activeResult.path] ?? null}
                         saveRequest={editSaveRequest}

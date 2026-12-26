@@ -312,7 +312,10 @@ input[type="checkbox"] { accent-color: #d97735; width: 15px; height: 15px; curso
 .menu-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
 .detail-actions { display:flex; align-items:center; gap:14px; }
 .comicvine-search-preference { position:relative; display:inline-flex; align-items:center; }
-.desktop-edit-action-menu .comicvine-search-preference-trigger { min-width:33px; width:33px; height:33px; min-height:33px; padding:7px; }
+.metadata-title-search-preference { display:inline-flex; margin-left:5px; vertical-align:middle; }
+.metadata-title-search-preference .comicvine-search-preference-trigger { display:inline-flex; width:14px; min-width:14px; height:14px; min-height:14px; align-items:center; justify-content:center; padding:0; border:0; border-radius:3px; color:#aab7ca; background:transparent; cursor:pointer; }
+.metadata-title-search-preference .comicvine-search-preference-trigger:hover { color:#f0b183; background:#d9773518; }
+.metadata-title-search-preference .comicvine-search-preference-popover { top:calc(100% + 5px); left:0; }
 .comicvine-search-preference-popover { position:absolute; top:100%; left:0; z-index:40; display:flex; min-width:174px; flex-direction:column; gap:6px; padding:10px 12px; border:1px solid #43536d; border-radius:8px; background:#111b2d; box-shadow:0 8px 24px rgba(0,0,0,.35); opacity:0; visibility:hidden; pointer-events:none; transform:translateY(-4px); transition:opacity .12s ease,transform .12s ease,visibility .12s ease; }
 .comicvine-search-preference:hover .comicvine-search-preference-popover,
 .comicvine-search-preference:has(:focus-visible) .comicvine-search-preference-popover { opacity:1; visibility:visible; pointer-events:auto; transform:translateY(0); }
@@ -481,6 +484,7 @@ input[type="checkbox"] { accent-color: #d97735; width: 15px; height: 15px; curso
 .metadata-editor-field input.metadata-value-new, .metadata-editor-field textarea.metadata-value-new, .metadata-editor-field select.metadata-value-new { color:#299d62; }
 .metadata-editor-field input.metadata-value-replaced, .metadata-editor-field textarea.metadata-value-replaced, .metadata-editor-field select.metadata-value-replaced { color:#c58a32; }
 .metadata-field-label { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.metadata-field-name { display:inline-flex; align-items:center; min-width:0; }
 .metadata-proposal-toggle { display:inline-flex; align-items:center; gap:5px; color:#cbd5e1; font-size:calc(10px * var(--font-scale)); font-weight:500; white-space:nowrap; cursor:pointer; }
 .metadata-proposal-toggle input { width:13px; height:13px; margin:0; accent-color:#299d62; cursor:pointer; }
 .metadata-editor-tabs { display: flex; gap: 5px; margin: 18px 0; padding-bottom: 8px; border-bottom: 1px solid #29364d; overflow-x: auto; }
