@@ -102,7 +102,7 @@ export function normalizePages(metadata: ComicMetadata, pageNames: string[]): Co
   return pageNames.map((_, image) => ({ image, type: "Story", double_page: false }));
 }
 
-export default function MetadataEditor({ path, productName, archiveType, metadata, metadataSource, filenameDerivedFields: filenameDerivedFieldsProp, pageNames, coverEntry, proposedMetadata, seriesYear, pendingDraft, saveRequest = 0, tagsActionRequest = null, onDraftChange, onSaved }: Props) {
+export default function MetadataEditor({ path, productName, archiveType, metadata, metadataSource, filenameDerivedFields: filenameDerivedFieldsProp, pageNames, coverEntry, proposedMetadata, seriesYear, pendingDraft, saveRequest = 0, tagsActionRequest = null, issueTitleSearchControl, onDraftChange, onSaved }: Props) {
   const { contract: metadataContract, error: metadataContractError } = useMetadataFieldContract();
   const groups = Object.fromEntries((metadataContract?.groups ?? []).map((group) => [group.name, group.fields]));
   const tabs = (metadataContract?.groups ?? []).map((group) => group.name);
