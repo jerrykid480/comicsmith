@@ -559,6 +559,8 @@ test("Title search preference sits beside the Issue title label, persists, and c
   await searchOptions.hover();
   const titleSwitch = page.getByRole("switch", { name: "Include Issue title in ComicVine search" });
   await expect(titleSwitch).toBeVisible();
+  await titleSwitch.hover();
+  await expect(titleSwitch).toBeVisible();
   await expect(titleSwitch).toBeChecked();
   await expect(page.getByRole("switch", { name: /Year.*ComicVine search/ })).toHaveCount(0);
 
