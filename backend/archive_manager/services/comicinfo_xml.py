@@ -10,9 +10,9 @@ from xml.etree import ElementTree as StdElementTree
 from defusedxml import ElementTree
 
 from archive_manager.services.comicinfo_schema import SchemaValidationError, validate_comicinfo_xml
+from archive_manager.services.metadata_contract import DECIMAL_RULES, ENUM_FIELDS, FIELD_TAGS, NUMERIC_RULES, PAGE_TYPES, READ_ONLY_EXTENSION_TAGS
 
 MAX_COMICINFO_BYTES = 2 * 1024 * 1024
-from archive_manager.services.metadata_contract import DECIMAL_RULES, ENUM_FIELDS, FIELD_TAGS, NUMERIC_RULES, PAGE_TYPES, READ_ONLY_EXTENSION_TAGS
 
 YES_NO = set(ENUM_FIELDS["black_and_white"])
 MANGA = set(ENUM_FIELDS["manga"])

@@ -26,17 +26,30 @@ for field,label,xml_tag,group,control,multiline,editable,bulk in _ROWS:
     FIELD_DEFINITIONS[field]=item
 
 # Recognized legacy/draft extensions are readable but never written as v2.0 fields.
+# Recognized legacy/draft extensions are readable but never written as v2.0 fields.
 READ_ONLY_EXTENSION_TAGS={"gtin":"GTIN","story_arc_number":"StoryArcNumber"}
+for field,label,tag in (("gtin","GTIN","GTIN"),("story_arc_number","Story arc number","StoryArcNumber")):
+    FIELD_DEFINITIONS[field]={"field":field,"label":label,"xml_tag":tag,"group":"Technical & Pages","control":"readonly","multiline":False,"editable":False,"bulk_editable":False,"read_only_extension":True}
 for field,label,tag in (("gtin","GTIN","GTIN"),("story_arc_number","Story arc number","StoryArcNumber")):
     FIELD_DEFINITIONS[field]={"field":field,"label":label,"xml_tag":tag,"group":"Technical & Pages","control":"readonly","multiline":False,"editable":False,"bulk_editable":False,"read_only_extension":True}
 NUMERIC_RULES={"count":{"kind":"integer"},"volume":{"kind":"integer"},"alternate_count":{"kind":"integer"},"year":{"kind":"integer"},"month":{"kind":"integer","minimum":1,"maximum":12},"day":{"kind":"integer","minimum":1,"maximum":31},"page_count":{"kind":"integer","minimum":0}}
 ENUM_FIELDS={"black_and_white":YES_NO,"manga":MANGA,"age_rating":AGE_RATINGS}
 DECIMAL_RULES={"community_rating":{"minimum":"0","maximum":"5","max_decimal_places":2}}
-FIELD_TAGS={field:item["xml_tag"] for field,item in FIELD_DEFINITIONS.items()}
+# Preserve ComicInfo v2.0 element order independently of UI grouping.
+XML_FIELD_ORDER = (
+    "title", "series", "issue_number", "count", "volume", "alternate_series",
+    "alternate_number", "alternate_count", "summary", "notes", "year", "month",
+    "day", "writer", "penciller", "inker", "colorist", "letterer", "cover_artist",
+    "editor", "publisher", "imprint", "genre", "web", "page_count", "language",
+    "format", "black_and_white", "manga", "characters", "teams", "locations",
+    "scan_information", "story_arc", "series_group", "age_rating",
+    "community_rating", "main_character_or_team", "review",
+)
+FIELD_TAGS={field:FIELD_DEFINITIONS[field]["xml_tag"] for field in XML_FIELD_ORDER}
 
 def metadata_field_contract() -> dict[str,Any]:
     groups=[]
     for name in ("Issue","Credits","Story & Content","Notes & Sources","Technical & Pages"):
         fields=[deepcopy(item) for item in FIELD_DEFINITIONS.values() if item["group"]==name and item["editable"]]
         groups.append({"name":name,"bulk_title":"Technical" if name=="Technical & Pages" else name,"fields":fields})
-    return {"schema_version":"2.0","fields":[deepcopy(x) for x in FIELD_DEFINITIONS.values()],"groups":groups,"page_types":list(PAGE_TYPES),"options":{"format":list(FORMAT_OPTIONS),"age_rating":list(AGE_RATINGS),"black_and_white":list(YES_NO),"manga":list(MANGA)}}
+    return {"schema_version":"2.0","fields":[deepcopy(x) for x in FIELD_DEFINITIONS.values()],"groups":groups,"page_types":list(PAGE_TYPES),"page_fields":[{"field":"image","type":"integer","minimum":0,"unique":True},{"field":"type","type":"enum","options":list(PAGE_TYPES)},{"field":"double_page","type":"boolean"},{"field":"bookmark","type":"string"},{"field":"key","type":"string"},{"field":"image_size","type":"integer"},{"field":"image_width","type":"integer"},{"field":"image_height","type":"integer"}],"options":{"format":list(FORMAT_OPTIONS),"age_rating":list(AGE_RATINGS),"black_and_white":list(YES_NO),"manga":list(MANGA)}}
