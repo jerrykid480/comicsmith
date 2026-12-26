@@ -603,7 +603,6 @@ test("Title search preference sits beside the Issue title label, persists, and c
 
 
 test("Title search preference opens by tap on mobile and closes after outside tap or selection", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => {
     const originalMatchMedia = window.matchMedia.bind(window);
     window.matchMedia = (query) => query === "(hover: hover) and (pointer: fine)"
@@ -612,6 +611,8 @@ test("Title search preference opens by tap on mobile and closes after outside ta
   });
   const state = await launchApp(page);
   await openComic(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
   const searchOptions = page.getByRole("button", { name: "ComicVine search options" });
   const titleSwitch = page.getByRole("switch", { name: "Include Issue title in ComicVine search" });
   await expect(searchOptions).toBeVisible();
