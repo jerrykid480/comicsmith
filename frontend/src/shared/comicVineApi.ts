@@ -18,6 +18,10 @@ export function loadComicVineIssues(body: Record<string, unknown>, signal?: Abor
   return postComicVine("/api/providers/comicvine/issues", body, signal);
 }
 
+export function identifyCrossVolume(body: Record<string, unknown>, signal?: AbortSignal) {
+  return postComicVine("/api/providers/comicvine/cross-volume", body, signal);
+}
+
 export function fetchComicVineIssueMetadata(body: Record<string, unknown>, signal?: AbortSignal) {
   return postComicVine("/api/providers/comicvine/issue-metadata", body, signal);
 }
