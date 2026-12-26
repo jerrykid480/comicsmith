@@ -828,6 +828,8 @@ test("previously tagged unverified series is first in manual choices and exclude
   await page.getByRole("button", { name: "Identify", exact: true }).click();
 
   const dialog = page.getByRole("dialog", { name: "Identify comic" });
+  await expect(dialog.getByRole("button", { name: "Close identification" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Cancel", exact: true })).toHaveCount(0);
   const previouslyTagged = dialog.getByTestId("previously-tagged-series-candidate");
   await expect(previouslyTagged).toBeVisible();
   await expect(previouslyTagged).toContainText("Previously tagged");
@@ -874,6 +876,8 @@ test("previously tagged unverified series is first in manual choices and exclude
   await expect.poll(() => state.requests.some((request) =>
     request.pathname === "/api/providers/comicvine/issues" && request.body?.volume_id === 100
   )).toBe(true);
+  await dialog.getByRole("button", { name: "Close identification" }).click();
+  await expect(dialog).toHaveCount(0);
 });
 
 
