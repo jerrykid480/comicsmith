@@ -188,6 +188,16 @@ async function launchApp(page, options = {}) {
         searched: false,
       });
     }
+    if (pathname === "/api/comics/metadata-comparison" && method === "POST") {
+      const updates = body?.updates ?? {};
+      const filenameFields = body?.filename_derived_fields ?? [];
+      return json({
+        changed_fields: Object.keys(updates),
+        has_changes: Object.keys(updates).length > 0,
+        filename_fields_to_write: filenameFields,
+        needs_filename_fields_saved: filenameFields.length > 0,
+      });
+    }
     if (pathname === "/api/comics/save-metadata-with-cover" && method === "POST") {
       const result = options.saveMetadataWithCoverResult ?? {
         path: comicPath,
