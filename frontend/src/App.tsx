@@ -108,6 +108,22 @@ function AppContent() {
   const [comicVineSearchIncludeTitle, setComicVineSearchIncludeTitle] = useState(true);
   const [comicVineSearchTitleSaving, setComicVineSearchTitleSaving] = useState(false);
   const [comicVineSearchPreferenceError, setComicVineSearchPreferenceError] = useState<string | null>(null);
+  const [comicVineSearchOptionsOpen, setComicVineSearchOptionsOpen] = useState(false);
+  const comicVineSearchOptionsRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!comicVineSearchOptionsOpen) return;
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      if (!comicVineSearchOptionsRef.current?.contains(event.target as Node)) setComicVineSearchOptionsOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setComicVineSearchOptionsOpen(false); };
+    document.addEventListener("pointerdown", closeOnOutsidePointer);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsidePointer);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [comicVineSearchOptionsOpen]);
+
   const [renameOpen, setRenameOpen] = useState(false);
   const [renameFormatEditorOpen, setRenameFormatEditorOpen] = useState(false);
   const [renameFormat, setRenameFormat] = useState("{series} #{issue} ({year})");
@@ -2006,12 +2022,12 @@ function AppContent() {
                         pageNames={activePageNames}
                         coverEntry={activeResult.inspection.cover_entry ?? null}
                         proposedMetadata={identifiedMatch?.comicPath === activeResult.path ? identifiedMatch.metadata : null}
-                        issueTitleSearchControl={<div className="comicvine-search-preference metadata-title-search-preference">
-                          <button type="button" className="comicvine-search-preference-trigger" aria-label="ComicVine search options" title="ComicVine search options"><Search size={12} /></button>
-                          <div className="comicvine-search-preference-popover">
+                        issueTitleSearchControl={<div ref={comicVineSearchOptionsRef} className={`comicvine-search-preference metadata-title-search-preference${comicVineSearchOptionsOpen ? " is-open" : ""}`}>
+                          <button type="button" className="comicvine-search-preference-trigger" aria-label="ComicVine search options" aria-expanded={comicVineSearchOptionsOpen} aria-controls="comicvine-title-search-options" title="ComicVine search options" onClick={() => { if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) setComicVineSearchOptionsOpen((open) => !open); }}><Search size={12} /></button>
+                          <div id="comicvine-title-search-options" className="comicvine-search-preference-popover">
                             <label>
                               <span>Include Title</span>
-                              <input type="checkbox" role="switch" aria-label="Include Issue title in ComicVine search" checked={comicVineSearchIncludeTitle} disabled={!renameSettingsLoaded || comicVineSearchTitleSaving} onChange={(event) => { void saveComicVineSearchPreference(event.target.checked); }} />
+                              <input type="checkbox" role="switch" aria-label="Include Issue title in ComicVine search" checked={comicVineSearchIncludeTitle} disabled={!renameSettingsLoaded || comicVineSearchTitleSaving} onChange={(event) => { void saveComicVineSearchPreference(event.target.checked); setComicVineSearchOptionsOpen(false); }} />
                             </label>
                             {comicVineSearchPreferenceError && <p role="alert">{comicVineSearchPreferenceError}</p>}
                           </div>
