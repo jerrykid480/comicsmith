@@ -603,12 +603,8 @@ test("Title search preference sits beside the Issue title label, persists, and c
 
 
 test("Title search preference opens by tap on mobile and closes after outside tap or selection", async ({ page }) => {
-  await page.addInitScript(() => {
-    const originalMatchMedia = window.matchMedia.bind(window);
-    window.matchMedia = (query) => query === "(hover: hover) and (pointer: fine)"
-      ? { matches: false, media: query, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return false; } }
-      : originalMatchMedia(query);
-  });
+  const touchSession = await page.context().newCDPSession(page);
+  await touchSession.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
   const state = await launchApp(page);
   await openComic(page);
   await page.setViewportSize({ width: 390, height: 844 });
