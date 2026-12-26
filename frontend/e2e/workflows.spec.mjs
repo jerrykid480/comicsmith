@@ -657,6 +657,9 @@ test("mobile Edit navigation keeps Home available and returns to file selection"
   const home = mobileNav.getByRole("button", { name: "Home", exact: true });
   await expect(home).toBeVisible();
   await expect(mobileNav.getByRole("button", { name: "Identify", exact: true })).toBeVisible();
+  await mobileNav.getByRole("button", { name: "Tags", exact: true }).click();
+  await expect(mobileNav.getByRole("button", { name: "Back", exact: true })).toBeVisible();
+  await expect(home).toBeVisible();
   await home.click();
 
   await expect(page.getByRole("button", { name: "Open files", exact: true })).toBeVisible();
