@@ -2313,7 +2313,6 @@ function AppContent() {
             </div>
             <footer className="modal-footer identify-footer">
               <span>{identifyStage === "series" ? (normalizedSeriesFilterQuery ? filteredSeriesCandidates.length + " of " + seriesCandidates.length + " series candidates" : seriesCandidates.length + " series candidates") : identifyStage === "issues" ? issueCandidates.length + " issue candidates in selected series" : "Ready to propose issue ID " + selectedIssue?.id}</span>
-              <button className="secondary-button" onClick={cancelIdentification}>Cancel</button>
               {identifyStage === "issues" && <button className="secondary-button" onClick={() => setIdentifyStage("series")}>Back to series</button>}
               {identifyStage === "review" && <button className="secondary-button" onClick={() => setIdentifyStage("issues")}>Back to issues</button>}
               {identifyStage === "issues" && <button className="primary-button" disabled={!selectedIssue} onClick={() => setIdentifyStage("review")}>Review match</button>}

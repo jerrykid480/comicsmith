@@ -1,3 +1,7 @@
+## PR follow-up, remove redundant Identify Cancel action
+
+The Identify modal already provides a header X, Escape handling, and backdrop dismissal through the same `cancelIdentification` handler. The footer Cancel button duplicated the close action and did not represent a separate workflow transition. Remove only that footer button, retain the stage-specific Back controls and primary actions, and add Playwright assertions that Cancel is absent and the X remains visible and closes the dialog.
+
 # ComicForge Code Review Report
 
 ## PR #347, remove redundant Replace Cover Done action (in progress)

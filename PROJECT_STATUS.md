@@ -1,3 +1,5 @@
+**Identify modal Cancel action:** In progress. Remove the redundant footer Cancel button while retaining the header X, Escape, backdrop dismissal, and stage-specific Back navigation. A Playwright regression verifies the button is absent and the X closes the dialog.
+
 **PR #347, mobile Edit navigation:** In progress. The Home action remains available in the bottom navigation while editing, but not inside the Tags submenu, which already has a Back action. It returns to file selection without discarding the active comic or pending metadata draft; a 390x844 Playwright regression covers the return path.
 
 **PR #347, Remove redundant Replace Cover Done action:** In progress. The Done button is removed while the footer status and existing close controls remain. The regression verifies the button is absent and that closing/reopening preserves the staged replacement.
