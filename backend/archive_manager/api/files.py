@@ -23,6 +23,7 @@ from archive_manager.api.progress import stream_with_progress
 from archive_manager.services.series_grouping import group_inspected_comics
 from archive_manager.services.mapped_paths import configured_root, safe_mapped_path
 from archive_manager.services.metadata_save import delete_comicinfo, save_comic_metadata, archive_write_lock
+from archive_manager.services.metadata_comparison import compare_metadata
 from archive_manager.services.cbz_writer import CBZWriteError, repair_cbz_multiple_comicinfo
 from archive_manager.api.limits import MAX_BULK_COMIC_ITEMS
 from archive_manager.services.legacy_metadata import LegacyMetadataError, migrate_cbz_legacy_metadata
@@ -52,6 +53,12 @@ class SaveMetadataRequest(BaseModel):
     series_year: str | None = Field(default=None, max_length=8)
 
 
+class MetadataComparisonRequest(BaseModel):
+    baseline: dict[str, Any] = Field(default_factory=dict)
+    updates: dict[str, Any] = Field(default_factory=dict)
+    filename_derived_fields: list[str] = Field(default_factory=list, max_length=100)
+
+
 class RenameFilesRequest(BaseModel):
     paths: list[str] = Field(min_length=1, max_length=MAX_BULK_COMIC_ITEMS)
     format: str = Field(min_length=1, max_length=240)
@@ -66,6 +73,16 @@ class MoveFilesRequest(BaseModel):
 
 RENAME_FIELDS = {"series", "year", "volume", "issue", "title", "publisher"}
 _INVALID_FILENAME_CHARS = re.compile(r'[<>:"/|?*]')
+
+
+@router.post("/comics/metadata-comparison")
+def compare_comic_metadata(request: MetadataComparisonRequest) -> dict[str, Any]:
+    """Return backend-authoritative metadata differences without touching the archive."""
+    return compare_metadata(
+        request.baseline,
+        request.updates,
+        set(request.filename_derived_fields),
+    )
 
 
 @router.get("/files")
