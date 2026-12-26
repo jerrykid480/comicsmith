@@ -95,6 +95,62 @@ def cross_volume_search_candidates(
     return eligible[:20]
 
 
+
+def resolve_cross_volume_identification(
+    candidates: list[dict[str, Any]],
+    issue_number: str,
+    year: str | None,
+    collected_issue_range: str | None,
+    comic_path: str | None,
+    search_issues: Any,
+) -> dict[str, Any]:
+    """Qualify candidate runs, perform one bounded issue batch, and select conservatively.
+
+    The injected search callable keeps provider/API dependencies outside this
+    workflow module while giving manual identification and Auto Run one path.
+    """
+    possible = cross_volume_search_candidates(candidates)
+    volume_ids: list[int] = []
+    for candidate in possible:
+        raw_id = str((candidate.get("volume") or {}).get("id") or "").rsplit("-", 1)[-1]
+        try:
+            volume_id = int(raw_id)
+        except (TypeError, ValueError):
+            continue
+        if volume_id > 0 and volume_id not in volume_ids:
+            volume_ids.append(volume_id)
+    possible = [
+        candidate for candidate in possible
+        if str((candidate.get("volume") or {}).get("id") or "").rsplit("-", 1)[-1].isdigit()
+        and int(str((candidate.get("volume") or {}).get("id")).rsplit("-", 1)[-1]) in volume_ids
+    ][:20]
+    volume_ids = [
+        int(str(candidate["volume"]["id"]).rsplit("-", 1)[-1])
+        for candidate in possible
+    ]
+    payload = None
+    selection = None
+    if len(volume_ids) > 1 and issue_number and year:
+        payload = search_issues(
+            volume_ids=volume_ids,
+            selection_volumes=possible,
+            issue_number=issue_number,
+            year=year,
+            collected_issue_range=collected_issue_range,
+            comic_path=comic_path,
+            limit=100,
+            max_pages=5,
+        )
+        selection = payload.get("cross_volume_selection") or select_cross_volume_series(
+            possible, payload.get("candidates") or [], issue_number, year,
+        )
+    return {
+        "possible_volumes": possible,
+        "issue_payload": payload,
+        "selection": selection,
+    }
+
+
 def select_cross_volume_series(
     possible_volumes: list[dict[str, Any]],
     issue_candidates: list[dict[str, Any]],
