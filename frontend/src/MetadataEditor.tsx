@@ -316,6 +316,11 @@ export default function MetadataEditor({ path, productName, archiveType, metadat
       updates = Object.fromEntries(Object.entries(updates).filter(([field]) =>
         field === "pages" || authoritativeFields.has(field)
       ));
+      // The cover-save endpoint requires a non-empty metadata update object,
+      // even when the only requested change is the replacement image.
+      if (replacementCover && !Object.keys(updates).length) {
+        updates.page_count = pageNames.length;
+      }
       if (!Object.keys(updates).length && !replacementCover) {
         finishActivity(activityId, "success", "No changes", "The backend found no meaningful metadata differences.");
         suppressDraftSyncRef.current = true;
