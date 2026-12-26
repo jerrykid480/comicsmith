@@ -608,8 +608,8 @@ test("Title search preference opens by tap on mobile and closes after outside ta
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => {
     const originalMatchMedia = window.matchMedia.bind(window);
-    window.matchMedia = (query: string) => query === "(hover: hover) and (pointer: fine)"
-      ? ({ matches: false, media: query, onchange: null, addListener: () => {}, removeListener: () => {}, addEventListener: () => {}, removeEventListener: () => {}, dispatchEvent: () => false } as MediaQueryList)
+    window.matchMedia = (query) => query === "(hover: hover) and (pointer: fine)"
+      ? { matches: false, media: query, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return false; } }
       : originalMatchMedia(query);
   });
   const state = await launchApp(page);
