@@ -24,6 +24,10 @@ Items should be added only after:
 
 ## Recently completed
 
+**Rename Settings example parity**: the live example now calls the backend formatter used by rename preview and apply, removing the independent frontend formatter. The existing rename operation and filename rules are unchanged. Regression coverage verifies sample output, padding, sanitization, and unsupported tokens.
+
+
+
 **Backend metadata comparison and cross-volume orchestration** completed in merged PR #336 (`3d2841974d43915b2adaf4b9fcb2dd489ffb1ba4`). Auto Run and the Metadata Editor now use one backend metadata comparison service, with the Editor retaining local immediate feedback and confirming the final write set at save time. Manual identification and Auto Run use the same backend cross-volume qualification, batch search, and selection orchestration while retaining their separate review and job lifecycles. PR Application CI run [#51984192269](https://github.com/jerrykid480/comicforge/actions/runs/51984192269) and post-merge run [#51984484611](https://github.com/jerrykid480/comicforge/actions/runs/51984484611), run #1601 and #1602, passed all seven jobs. The post-merge workflow built and published the Docker image; its push-event smoke test was skipped by design.
 
 **Shared ComicVine identification and metadata proposal** completed in merged PR #334. Manual identification and Auto Run use one backend source of truth for series/issue selection, cross-volume qualification, metadata proposal construction, and provenance generation. The duplicate frontend TypeScript selection implementation was removed. Both workflows save through the shared archive metadata-save service while retaining separate manual-review and durable-job execution models. Successful identification saves replace the complete Notes value with exactly one new ComicForge provenance record; unmatched results and Dry Run do not write. All seven PR and post-merge Application CI jobs passed in runs [#1586](https://github.com/jerrykid480/comicforge/actions/runs/51927433671) and [#1588](https://github.com/jerrykid480/comicforge/actions/runs/51928009934).

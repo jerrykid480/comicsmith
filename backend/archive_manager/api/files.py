@@ -66,6 +66,12 @@ class RenameFilesRequest(BaseModel):
     volume_padding: int = Field(default=2, ge=0, le=5)
 
 
+class RenameExampleRequest(BaseModel):
+    format: str = Field(min_length=1, max_length=240)
+    issue_padding: int = Field(default=3, ge=0, le=5)
+    volume_padding: int = Field(default=2, ge=0, le=5)
+
+
 class MoveFilesRequest(BaseModel):
     paths: list[str] = Field(min_length=1, max_length=MAX_BULK_COMIC_ITEMS)
     destinations: dict[str, str] = Field(default_factory=dict)
@@ -480,6 +486,29 @@ def _rename_target(
     if rendered in {".", ".."} or len(rendered) > 220:
         raise HTTPException(status_code=422, detail="The generated filename is invalid or too long.")
     return rendered + source.suffix.lower()
+
+
+
+@router.post("/comics/rename-example")
+def preview_rename_example(request: RenameExampleRequest) -> dict[str, str]:
+    """Render the Settings sample with the exact formatter used by real renames."""
+    sample_metadata = {
+        "series": "Batman",
+        "year": "2024",
+        "volume": "1",
+        "issue_number": "12",
+        "title": "The Dark Knight Returns",
+        "publisher": "DC Comics",
+    }
+    return {
+        "example": _rename_target(
+            Path("sample.cbz"),
+            request.format,
+            sample_metadata,
+            request.issue_padding,
+            request.volume_padding,
+        )
+    }
 
 
 def _build_rename_preview(

@@ -954,3 +954,34 @@ def test_move_series_normalization_preserves_words_and_punctuation() -> None:
     assert normalize_move_series("  Batman   ") == "batman"
     assert normalize_move_series("The Batman") != normalize_move_series("Batman")
     assert normalize_move_series("X-Men") != normalize_move_series("X Men")
+
+
+def test_rename_example_uses_the_shared_backend_formatter() -> None:
+    response = client.post("/api/comics/rename-example", json={
+        "format": "{series} #{issue} ({year})",
+        "issue_padding": 3,
+        "volume_padding": 2,
+    })
+
+    assert response.status_code == 200
+    assert response.json() == {"example": "Batman #012 (2024).cbz"}
+
+
+def test_rename_example_applies_backend_filename_cleanup_and_padding() -> None:
+    response = client.post("/api/comics/rename-example", json={
+        "format": "  {series} / {title}... ",
+        "issue_padding": 4,
+        "volume_padding": 3,
+    })
+
+    assert response.status_code == 200
+    assert response.json()["example"] == "Batman  The Dark Knight Returns.cbz"
+
+
+def test_rename_example_rejects_unsupported_fields() -> None:
+    response = client.post("/api/comics/rename-example", json={
+        "format": "{series} {unknown}",
+    })
+
+    assert response.status_code == 400
+    assert "supported filename fields" in response.json()["detail"]

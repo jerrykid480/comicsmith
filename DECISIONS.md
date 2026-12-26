@@ -17,6 +17,7 @@ This is the current register of project decisions that should guide future work.
 | Identification workflow | ComicVine identification is user-directed and requires review. Do not describe it as unattended whole-library automatic tagging. | Current product behavior |
 | Shared ComicVine workflow | Keep manual review and Auto Run as separate execution experiences, but use one backend implementation for series/issue selection, cross-volume qualification and orchestration, identified metadata proposals, provenance, and metadata change comparison. The frontend may calculate immediate pending-field indicators locally, but those indicators are presentation-only and must follow backend normalization rules. Before a manual metadata save, the Editor uses the backend comparison endpoint to determine the final write set. Keep the existing review screens; Auto Run retains its durable queue, snapshots, retries, progress, and history. | Implemented and merged in PRs #334 and #336 |
 
+| Rename formatting example | Keep one backend filename formatter for Settings examples, rename previews, and actual renames. Do not duplicate token validation, number padding, or filename sanitization in the frontend. | Implemented in the rename-example follow-up |
 | Archive formats | CBZ and CBR are supported. CB7 and other archive formats are not currently supported. | Current product scope |
 
 ## Explicit project-owner direction
