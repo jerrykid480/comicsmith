@@ -1,12 +1,8 @@
 # ComicForge Roadmap
 
-**Status:** Refreshed 2026-12-26 against `main` at `fbe81fccf7c519105c83a077cf4c0e277472b010`, after merged PR #334. Post-merge Application CI run #1588 passed all seven jobs and built/published the Docker image; its push-event smoke test was skipped by workflow design. ComicVine initial Title query composition and the hover/focus preference popover correction are complete in merged PR #331. All seven PR Application CI jobs passed in run #1560, and all seven post-merge Application CI jobs passed in run #1561. The post-merge workflow published the Docker image; its push-event smoke test was skipped by workflow design.
+**Status:** Refreshed 2026-12-26 against `main` at `3d2841974d43915b2adaf4b9fcb2dd489ffb1ba4`, after merged PR #336. PR Application CI run #1601 and post-merge run #1602 passed all seven jobs. The post-merge workflow built and published the Docker image; its push-event smoke test was skipped by workflow design. ComicVine initial Title query composition and the hover/focus preference popover correction are complete in merged PR #331. All seven PR Application CI jobs passed in run #1560, and all seven post-merge Application CI jobs passed in run #1561. The post-merge workflow published the Docker image; its push-event smoke test was skipped by workflow design.
 
 This roadmap intentionally does not carry forward the old six-phase audit plan or architecture experiments. Their current scope and relevance have not been verified.
-
-## In progress
-
-The current PR consolidates Auto Run metadata update construction and comparison in `services/metadata_comparison.py`, and moves cross-volume qualification, batch request construction, and selection into one backend orchestration used by manual identification and Auto Run. Manual review and durable Auto Run execution remain separate. Validation and CI are pending.
 
 ## Current baseline
 
@@ -27,6 +23,8 @@ Items should be added only after:
 - Dependencies and acceptance criteria are clear.
 
 ## Recently completed
+
+**Backend metadata comparison and cross-volume orchestration** completed in merged PR #336 (`3d2841974d43915b2adaf4b9fcb2dd489ffb1ba4`). Auto Run and the Metadata Editor now use one backend metadata comparison service, with the Editor retaining local immediate feedback and confirming the final write set at save time. Manual identification and Auto Run use the same backend cross-volume qualification, batch search, and selection orchestration while retaining their separate review and job lifecycles. PR Application CI run [#51984192269](https://github.com/jerrykid480/comicforge/actions/runs/51984192269) and post-merge run [#51984484611](https://github.com/jerrykid480/comicforge/actions/runs/51984484611), run #1601 and #1602, passed all seven jobs. The post-merge workflow built and published the Docker image; its push-event smoke test was skipped by design.
 
 **Shared ComicVine identification and metadata proposal** completed in merged PR #334. Manual identification and Auto Run use one backend source of truth for series/issue selection, cross-volume qualification, metadata proposal construction, and provenance generation. The duplicate frontend TypeScript selection implementation was removed. Both workflows save through the shared archive metadata-save service while retaining separate manual-review and durable-job execution models. Successful identification saves replace the complete Notes value with exactly one new ComicForge provenance record; unmatched results and Dry Run do not write. All seven PR and post-merge Application CI jobs passed in runs [#1586](https://github.com/jerrykid480/comicforge/actions/runs/51927433671) and [#1588](https://github.com/jerrykid480/comicforge/actions/runs/51928009934).
 
