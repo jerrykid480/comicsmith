@@ -984,6 +984,27 @@ test("Open Files double-click inspects one comic and closes the picker", async (
 });
 
 
+test("mobile Activity Center opens as a full-screen overlay outside the sticky header", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await launchApp(page);
+
+  await page.getByRole("button", { name: /Open Activity Center/ }).click();
+
+  const backdrop = page.locator(".activity-backdrop");
+  const dialog = page.getByRole("dialog", { name: "Activity Center" });
+  await expect(dialog).toBeVisible();
+  expect(await backdrop.evaluate((element) => element.parentElement === document.body)).toBe(true);
+
+  const backdropBounds = await backdrop.boundingBox();
+  const dialogBounds = await dialog.boundingBox();
+  expect(backdropBounds).toMatchObject({ x: 0, y: 0, width: 390, height: 844 });
+  expect(dialogBounds).toMatchObject({ x: 0, y: 0, width: 390, height: 844 });
+
+  await dialog.getByRole("button", { name: "Close Activity Center" }).click();
+  await expect(dialog).not.toBeVisible();
+});
+
+
 test("Activity Center styles Auto Run outcomes and filters one run's history", async ({ page }) => {
   const startedAt = new Date(Date.now() - 90_000).toISOString();
   const finishedAt = new Date().toISOString();

@@ -1,6 +1,6 @@
 # ComicForge Roadmap
 
-**Status:** Refreshed 2026-12-26 against `main` at `c9938960fee7de4a47a5dff42270f9bfcee6207e`, after merged PR #344. All seven PR and post-merge Application CI jobs for PR #344 passed; the post-merge workflow built and published the Docker image, with its push-event smoke test skipped by design. The mobile Home Open files/Open dir visibility correction is in progress in a follow-up PR.
+**Status:** Refreshed 2026-12-26 against `main` at `1e02866129c616717a5761b302def1c632b2666d`, after merged PR #345. All seven PR checks for PR #345 passed, and post-merge Application CI run #52000327639 passed. The mobile Home file-picker visibility correction is complete. The mobile Activity Center full-screen overlay correction is in progress.
 
 This roadmap intentionally does not carry forward the old six-phase audit plan or architecture experiments. Their current scope and relevance have not been verified.
 
@@ -24,7 +24,9 @@ Items should be added only after:
 
 ## Recently completed
 
-**Mobile Home file-picker visibility correction** is in progress. The two picker buttons are present in the Home selection panel, but a later mobile CSS override hides their shared container. The follow-up removes that contradictory hide rule and adds a Playwright regression at a mobile viewport to verify both controls are visible and open the correct picker.
+**Mobile Activity Center full-screen overlay** is in progress. The sticky mobile header applies `backdrop-filter`, which traps the Activity Center fixed overlay because it is rendered inside the header. The correction portals the modal to `document.body`, gives it a full-viewport mobile layout, and adds a Playwright regression for the overlay bounds and portal placement.
+
+**Mobile Home file-picker visibility correction** completed in merged PR #345 (`1e02866129c616717a5761b302def1c632b2666d`). The fix removes the contradictory mobile CSS hide rule and adds a Playwright regression at 390x844 verifying both controls are visible and open the correct picker. All seven PR checks and post-merge Application CI run #52000327639 passed.
 
 
 **Rename Settings example parity** completed in merged PR #338 (`29780548a272e2a342f83144eb82bd4a330a225a`). Both desktop and mobile Settings examples call the backend formatter used by rename preview and apply, removing duplicate frontend formatting logic. The actual rename operation and filename rules are unchanged. Regression coverage verifies sample output, issue and volume padding, filename cleanup, unsupported tokens, and parity with an archive rename preview. PR CI run [#51986324187](https://github.com/jerrykid480/comicforge/actions/runs/51986324187) and post-merge run [#51986619190](https://github.com/jerrykid480/comicforge/actions/runs/51986619190), run #1607 and #1608, passed all seven jobs. The post-merge workflow built and published the Docker image; its push-event smoke test was skipped by design.
