@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { Activity as ActivityIcon, CheckCircle2, CircleAlert, Clock3, ChevronDown, ChevronRight, X } from "lucide-react";
 import { useActivity } from "./ActivityContext";
 import type { ActivityItem, AutoRunItem } from "./activityTypes";
@@ -122,7 +123,7 @@ export default function ActivityCenter(){
  <button type="button" className={`activity-summary${activeCount?" is-running":""}`} onClick={()=>{setOpen(true);void refreshActivities();}} aria-label={`Open Activity Center. ${activeCount?operationLabel:"No active operations"}`}>
   <ActivityIcon size={16}/><span>{activeCount?operationLabel:"Activity"}</span><strong>{activeCount?`${activeCount} running`:needsAttention?`${needsAttention} need attention`:"No active work"}</strong>{latest?.progress!==null&&latest?.progress!==undefined&&<span className="activity-summary-percent">{latest.progress}%</span>}
  </button>
- {open&&<div className="modal-backdrop activity-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false);}}>
+ {open&&createPortal(<div className="modal-backdrop activity-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false);}}>
   <section className="detail-modal activity-modal" role="dialog" aria-modal="true" aria-labelledby="activity-center-title">
    <header className="modal-header"><div><p className="eyebrow">COMICFORGE</p><h2 id="activity-center-title">Activity Center</h2><p className="modal-subtitle">A clear view of current work, recent results, and Auto Run history.</p></div><button className="icon-button" aria-label="Close Activity Center" onClick={()=>setOpen(false)}><X size={19}/></button></header>
    <div className="activity-list">
@@ -139,6 +140,6 @@ export default function ActivityCenter(){
     <p className="activity-retention-note">Auto Run history is stored on this device's ComicForge server. Recent operation notifications are session-only.</p>
    </div>
   </section>
- </div>}
+ </div>,document.body)}
  </>;
 }

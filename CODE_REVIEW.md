@@ -1,8 +1,12 @@
 # ComicForge Code Review Report
 
-## Follow-up, mobile Home file-picker buttons (in progress)
+## Follow-up, mobile Activity Center overlay (in progress)
 
-The Open files and Open dir buttons are rendered in the Select files heading and have working handlers. Their absence on mobile is caused by a later `@media (max-width:680px)` rule that applies `display:none !important` to the shared `.select-files-actions` container, overriding the earlier mobile grid layout. The correction removes only that hide rule, retaining the existing two-column mobile layout and the separate mobile bulk-control visibility rules. A Playwright regression sets a 390x844 viewport, asserts both buttons are visible, and opens each picker. CI verification is pending with the pull request.
+The Activity Center modal is rendered as a descendant of the sticky mobile workspace header. That header uses `backdrop-filter`, which establishes a containing block for fixed-position descendants, so the Activity Center backdrop is constrained to the header instead of covering the viewport. Render the open modal through a React DOM portal into `document.body`, then use a full-viewport mobile backdrop and dialog while retaining the independently scrollable activity list. Add a Playwright regression at 390x844 that verifies the portal parent and full-viewport bounds. CI verification is pending.
+
+## PR #345, mobile Home file-picker buttons
+
+The Open files and Open dir buttons are rendered in the Select files heading and have working handlers. Their absence on mobile was caused by a later `@media (max-width:680px)` rule that applied `display:none !important` to the shared `.select-files-actions` container, overriding the earlier mobile grid layout. PR #345 removed only that hide rule, retained the existing two-column mobile layout and separate mobile bulk-control visibility rules, and added a Playwright regression at 390x844 that verifies both buttons are visible and each opens its corresponding picker. All seven PR checks passed. PR #345 merged as `1e02866129c616717a5761b302def1c632b2666d`; post-merge Application CI run [#52000327639](https://github.com/jerrykid480/comicforge/actions/runs/52000327639) passed.
 
 ## PR #338, Rename Settings example parity
 
