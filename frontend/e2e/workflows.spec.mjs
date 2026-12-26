@@ -308,6 +308,23 @@ async function launchApp(page, options = {}) {
 }
 
 
+test("mobile Home keeps Open files and Open dir actions visible and usable", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await launchApp(page);
+
+  const openFiles = page.getByRole("button", { name: "Open files", exact: true });
+  const openDirectory = page.getByRole("button", { name: "Open dir", exact: true });
+  await expect(openFiles).toBeVisible();
+  await expect(openDirectory).toBeVisible();
+
+  await openFiles.click();
+  await expect(page.getByRole("dialog", { name: "Open files" })).toBeVisible();
+  await page.getByRole("button", { name: "Close file picker" }).click();
+
+  await openDirectory.click();
+  await expect(page.getByRole("dialog", { name: "Open directory" })).toBeVisible();
+});
+
 test("Open Files reopens and refreshes the root directory from a fresh snapshot", async ({ page }) => {
   const options = {
     directoryEntries: {
