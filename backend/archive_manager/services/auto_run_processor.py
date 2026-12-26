@@ -12,7 +12,7 @@ from archive_manager.api.providers import (
     _build_volume_search_query, get_issue_metadata, search_volume_issues, search_volumes,
 )
 from archive_manager.services.identification_workflow import (
-    build_identified_metadata, select_issue, select_series,
+    build_identified_metadata, resolve_cross_volume_identification, select_issue, select_series,
 )
 from archive_manager.services.metadata_comparison import build_metadata_updates, compare_metadata
 from archive_manager.services.metadata_save import save_comic_metadata, archive_write_lock
@@ -117,7 +117,6 @@ def process_auto_run_item(
     if volume:
         log(f"Selected series {volume.get('name')} using {selection['reason']}.")
     elif issue_number and issue_year:
-        from archive_manager.services.identification_workflow import resolve_cross_volume_identification
         cross_result = resolve_cross_volume_identification(
             candidates, issue_number, issue_year,
             raw_issue if collected_range else None, path,
