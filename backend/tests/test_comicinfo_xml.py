@@ -228,4 +228,5 @@ def test_metadata_contract_matches_supported_comicinfo_fields() -> None:
     assert contract["options"]["black_and_white"] == ["Unknown", "No", "Yes"]
     assert contract["options"]["manga"] == ["Unknown", "No", "Yes", "YesAndRightToLeft"]
     assert "FrontCover" in contract["page_types"]
+    assert {field["field"] for field in contract["page_fields"]} >= {"image", "type", "double_page", "bookmark"}
     assert "page_count" not in grouped
