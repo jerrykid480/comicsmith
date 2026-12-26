@@ -281,7 +281,7 @@ export default function MetadataEditor({ path, productName, archiveType, metadat
     setSaving(true);
     const activityId = startActivity(replacementCover ? "Save ComicInfo.xml + Replace Cover" : "Save ComicInfo.xml", "");
     setError(null);
-    const updates: Record<string, unknown> = metadataSource === "Filename"
+    let updates: Record<string, unknown> = metadataSource === "Filename"
       ? Object.fromEntries(Object.entries(draft).filter(([, value]) => value.trim()))
       : Object.fromEntries([
         ...[...filenameDerivedFields].filter((field) => String(draft[field] ?? "").trim()).map((field) => [field, draft[field]]),
