@@ -4,7 +4,7 @@
 
 **PR #345** is merged as `1e02866129c616717a5761b302def1c632b2666d`. The mobile Home Open files and Open dir buttons are visible and usable again. All seven PR checks passed, and post-merge Application CI run [#52000327639](https://github.com/jerrykid480/comicforge/actions/runs/52000327639) passed.
 
-**Mobile Activity Center overlay:** Follow-up in progress. The modal is currently rendered inside the sticky mobile header, whose `backdrop-filter` constrains fixed-position descendants to the header. The correction portals the overlay to `document.body` and makes the mobile dialog fill the viewport, with a Playwright regression for the 390x844 layout.
+**Mobile Activity Center overlay:** Completed in merged PR #346 (`5d777406f0707b2e06c0594680c99022ddd0dc3d`). The modal is portaled outside the sticky header and fills the mobile viewport. All seven PR checks passed; post-merge Application CI run [#52001549914](https://github.com/jerrykid480/comicforge/actions/runs/52001549914) is running.
 
 **PR #344** is merged as `c9938960fee7de4a47a5dff42270f9bfcee6207e`. The ComicVine title preference popover now supports desktop hover/focus and touch tap-to-toggle. All seven PR Application CI jobs passed in run [#51996360793](https://github.com/jerrykid480/comicforge/actions/runs/51996360793), and all seven post-merge Application CI jobs passed in run [#51996753730](https://github.com/jerrykid480/comicforge/actions/runs/51996753730). The post-merge workflow built and published the Docker image; its push-event smoke test was skipped by workflow design.
 
