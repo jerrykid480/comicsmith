@@ -130,7 +130,7 @@ def resolve_cross_volume_identification(
     ]
     payload = None
     selection = None
-    if len(volume_ids) > 1 and issue_number and year:
+    if volume_ids and issue_number and year:
         payload = search_issues(
             volume_ids=volume_ids,
             selection_volumes=possible,
