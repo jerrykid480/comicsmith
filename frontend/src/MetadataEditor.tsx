@@ -140,7 +140,6 @@ export default function MetadataEditor({ path, productName, archiveType, metadat
     setPagesTouched(false);
     setReplacementCover(null);
     setFilenameSuggestionsDismissed(false);
-    setSelectedProposalFields(new Set());
   }, [path, metadata, initialPages, metadataContract]);
   useEffect(() => {
     if (!proposedMetadata) return;

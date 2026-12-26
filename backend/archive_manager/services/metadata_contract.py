@@ -25,7 +25,10 @@ for field,label,xml_tag,group,control,multiline,editable,bulk in _ROWS:
     if field in option_sets: item["options"]=list(option_sets[field])
     FIELD_DEFINITIONS[field]=item
 
+# Recognized legacy/draft extensions are readable but never written as v2.0 fields.
 READ_ONLY_EXTENSION_TAGS={"gtin":"GTIN","story_arc_number":"StoryArcNumber"}
+for field,label,tag in (("gtin","GTIN","GTIN"),("story_arc_number","Story arc number","StoryArcNumber")):
+    FIELD_DEFINITIONS[field]={"field":field,"label":label,"xml_tag":tag,"group":"Technical & Pages","control":"readonly","multiline":False,"editable":False,"bulk_editable":False,"read_only_extension":True}
 NUMERIC_RULES={"count":{"kind":"integer"},"volume":{"kind":"integer"},"alternate_count":{"kind":"integer"},"year":{"kind":"integer"},"month":{"kind":"integer","minimum":1,"maximum":12},"day":{"kind":"integer","minimum":1,"maximum":31},"page_count":{"kind":"integer","minimum":0}}
 ENUM_FIELDS={"black_and_white":YES_NO,"manga":MANGA,"age_rating":AGE_RATINGS}
 DECIMAL_RULES={"community_rating":{"minimum":"0","maximum":"5","max_decimal_places":2}}

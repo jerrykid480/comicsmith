@@ -222,7 +222,9 @@ def test_metadata_contract_matches_supported_comicinfo_fields() -> None:
     grouped = [field["field"] for group in contract["groups"] for field in group["fields"]]
     assert len(grouped) == len(set(grouped))
     assert set(grouped) == {name for name, definition in FIELD_DEFINITIONS.items() if definition["editable"]}
-    assert all(definition["xml_tag"] == FIELD_TAGS[name] for name, definition in FIELD_DEFINITIONS.items())
+    assert all(FIELD_DEFINITIONS[name]["xml_tag"] == tag for name, tag in FIELD_TAGS.items())
+    assert FIELD_DEFINITIONS["gtin"]["read_only_extension"] is True
+    assert FIELD_DEFINITIONS["story_arc_number"]["read_only_extension"] is True
     assert contract["options"]["black_and_white"] == ["Unknown", "No", "Yes"]
     assert contract["options"]["manga"] == ["Unknown", "No", "Yes", "YesAndRightToLeft"]
     assert "FrontCover" in contract["page_types"]
