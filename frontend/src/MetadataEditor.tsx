@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Check, ChevronDown, Eraser, ImagePlus, Save, Tag, Trash2, Undo2, X } from "lucide-react";
 import { useMetadataFieldContract } from "./shared/metadataContract";
 import { normalizeProductNotes } from "./shared/productProvenance";
@@ -41,6 +41,7 @@ type Props = {
   pendingDraft?: PendingMetadataDraft | null;
   saveRequest?: number;
   tagsActionRequest?: { id: number; action: "clear" | "delete" | "reject" } | null;
+  issueTitleSearchControl?: ReactNode;
   onDraftChange?: (draft: PendingMetadataDraft | null) => void;
   onSaved: (inspection: Inspection, savedPath?: string, coverReplaced?: boolean) => void;
 };
@@ -101,7 +102,7 @@ export function normalizePages(metadata: ComicMetadata, pageNames: string[]): Co
   return pageNames.map((_, image) => ({ image, type: "Story", double_page: false }));
 }
 
-export default function MetadataEditor({ path, productName, archiveType, metadata, metadataSource, filenameDerivedFields: filenameDerivedFieldsProp, pageNames, coverEntry, proposedMetadata, seriesYear, pendingDraft, saveRequest = 0, tagsActionRequest = null, onDraftChange, onSaved }: Props) {
+export default function MetadataEditor({ path, productName, archiveType, metadata, metadataSource, filenameDerivedFields: filenameDerivedFieldsProp, pageNames, coverEntry, proposedMetadata, seriesYear, pendingDraft, saveRequest = 0, tagsActionRequest = null, issueTitleSearchControl, onDraftChange, onSaved }: Props) {
   const { contract: metadataContract, error: metadataContractError } = useMetadataFieldContract();
   const groups = Object.fromEntries((metadataContract?.groups ?? []).map((group) => [group.name, group.fields]));
   const tabs = (metadataContract?.groups ?? []).map((group) => group.name);
@@ -529,7 +530,7 @@ export default function MetadataEditor({ path, productName, archiveType, metadat
           {(groups[activeTab] ?? []).map(({ field, label, multiline, control, options = [] }) => (
             <div className={multiline ? "metadata-editor-field wide" : "metadata-editor-field"} key={field}>
               <div className="metadata-field-label">
-                <label id={`metadata-label-${field}`} htmlFor={`metadata-field-${field}`}>{label}</label>
+                <span className="metadata-field-name"><label id={`metadata-label-${field}`} htmlFor={`metadata-field-${field}`}>{label}</label>{field === "title" && issueTitleSearchControl}</span>
                 {hasProposal(field) && <label className="metadata-proposal-toggle"><input type="checkbox" checked={selectedProposalFields.has(field)} onChange={(event) => toggleProposal(field, event.target.checked)} /> Use match</label>}
               </div>
               {multiline
