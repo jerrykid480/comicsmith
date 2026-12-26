@@ -1,7 +1,6 @@
 from archive_manager.services.metadata_comparison import (
     build_metadata_updates,
     compare_metadata,
-    normalize_product_notes,
 )
 
 
