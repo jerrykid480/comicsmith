@@ -702,20 +702,31 @@ function AppContent() {
     const issueYear = identifyMetadata.year ?? null;
     if (!chosen && requestedIssueNumber.trim() && issueYear && controller
         && isCurrentIdentifyRequest(sessionId, controller)) {
-      addIdentifyLog("Series ranking is ambiguous. Checking the requested issue and cover across likely series runs.");
+      // The initial search response already contains the backend-qualified,
+      // bounded shortlist. Pass only those records to the shared orchestrator.
+      const crossVolumeIds = new Set<number>(
+        (payload.cross_volume_candidate_ids ?? []).map(Number),
+      );
+      const qualifiedCandidates = candidates.filter((candidate) =>
+        crossVolumeIds.has(Number(candidate.volume?.id))
+      );
+      addIdentifyLog("Series ranking is ambiguous. Checking the requested issue and cover across "
+        + qualifiedCandidates.length + " likely series runs.");
       let identified: any = null;
-      try {
-        const crossPayload = await identifyCrossVolume({
-          candidates,
-          issue_number: requestedIssueNumber.trim(),
-          year: issueYear,
-          collected_issue_range: collectedRangeHint ? identifyMetadata.issue_number ?? null : null,
-          comic_path: activeResult?.path ?? null,
-        }, controller.signal);
-        identified = crossPayload.cross_volume_selection ?? null;
-      } catch (reason) {
-        if (reason instanceof DOMException && reason.name === "AbortError") return false;
-        addIdentifyLog("Cross-series issue search failed: " + (reason instanceof Error ? reason.message : "Unknown error."));
+      if (qualifiedCandidates.length) {
+        try {
+          const crossPayload = await identifyCrossVolume({
+            candidates: qualifiedCandidates,
+            issue_number: requestedIssueNumber.trim(),
+            year: issueYear,
+            collected_issue_range: collectedRangeHint ? identifyMetadata.issue_number ?? null : null,
+            comic_path: activeResult?.path ?? null,
+          }, controller.signal);
+          identified = crossPayload.cross_volume_selection ?? null;
+        } catch (reason) {
+          if (reason instanceof DOMException && reason.name === "AbortError") return false;
+          addIdentifyLog("Cross-series issue search failed: " + (reason instanceof Error ? reason.message : "Unknown error."));
+        }
       }
       if (!isCurrentIdentifyRequest(sessionId, controller)) return false;
       if (identified) {
