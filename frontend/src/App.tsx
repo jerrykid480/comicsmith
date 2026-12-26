@@ -2193,7 +2193,10 @@ function AppContent() {
         <nav className={`mobile-bottom-nav${mobileActionsOpen ? " actions-open" : ""}${mobileNavActive === "edit" && !mobileActionsOpen ? " edit-open" : ""}${editTagsMenuOpen ? " tags-open" : ""}`} aria-label="Mobile navigation">
           {!mobileActionsOpen ? (
             mobileNavActive === "edit" ? (
-              renderEditActionButtons()
+              <>
+                {!editTagsMenuOpen && <button type="button" disabled={autoRunRunning} onClick={() => handleWorkspaceAction("home")}><Home size={18} /><span>Home</span></button>}
+                {renderEditActionButtons()}
+              </>
             ) : (
               <>
                 <button type="button" className={mobileNavActive === "home" ? "active" : ""} aria-current={mobileNavActive === "home" ? "page" : undefined} disabled={autoRunRunning} onClick={() => handleWorkspaceAction("home")}><Home size={18} /><span>Home</span></button>

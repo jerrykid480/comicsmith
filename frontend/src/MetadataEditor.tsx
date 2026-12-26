@@ -619,7 +619,7 @@ export default function MetadataEditor({ path, productName, archiveType, metadat
               {replacementCover && <div className="replace-cover-selected"><span>Selected: {replacementCover.name}</span><button type="button" className="secondary-button" disabled={saving} onClick={() => setReplacementCover(null)}>Remove pending replacement</button></div>}
               <small className="replace-cover-safety">The replacement is staged with the ComicInfo.xml save. No archive changes occur until you save the metadata.</small>
             </div>
-            <footer className="modal-footer"><span>{replacementCover ? "Replacement ready to save" : "No replacement selected"}</span><button type="button" className="primary-button" onClick={() => setReplaceCoverOpen(false)}>Done</button></footer>
+            <footer className="modal-footer"><span>{replacementCover ? "Replacement ready to save" : "No replacement selected"}</span></footer>
           </section>
         </div>
       )}

@@ -1,8 +1,12 @@
 # ComicForge Code Review Report
 
-## Follow-up, mobile Activity Center overlay (in progress)
+## PR #347, remove redundant Replace Cover Done action (in progress)
 
-The Activity Center modal is rendered as a descendant of the sticky mobile workspace header. That header uses `backdrop-filter`, which establishes a containing block for fixed-position descendants, so the Activity Center backdrop is constrained to the header instead of covering the viewport. Render the open modal through a React DOM portal into `document.body`, then use a full-viewport mobile backdrop and dialog while retaining the independently scrollable activity list. Add a Playwright regression at 390x844 that verifies the portal parent and full-viewport bounds. CI verification is pending.
+The Replace Cover modal already has three dismissal paths: its header close control, Escape, and backdrop click. The footer Done button duplicates those actions without committing anything, because the selected image is only staged for the enclosing metadata save. Remove only the Done button, retain the footer status text, and update Playwright coverage to assert Done is absent and use the header close control while verifying the pending replacement survives reopening. The Home action remains visible in the main mobile Edit navigation, but is omitted from the Tags submenu because that submenu has its own Back action. Playwright coverage verifies Home availability, Tags submenu Back behavior, and return to file selection without changing the active comic or pending metadata. The first CI attempt exposed a test setup issue: the viewport was narrowed before the shared file-picker setup completed. The regression now opens the comic first and then switches to the mobile viewport. CI verification is pending.
+
+## PR #346, mobile Activity Center full-screen overlay
+
+The Activity Center modal was rendered inside the sticky mobile header, whose `backdrop-filter` constrained fixed-position descendants. PR #346 portals the modal to `document.body`, uses a full-viewport mobile layout, and adds a Playwright regression at 390x844 for portal placement and viewport bounds. All seven PR checks passed. It merged as `5d777406f0707b2e06c0594680c99022ddd0dc3d`; post-merge Application CI run [#52001549914](https://github.com/jerrykid480/comicforge/actions/runs/52001549914) is queued.
 
 ## PR #345, mobile Home file-picker buttons
 
