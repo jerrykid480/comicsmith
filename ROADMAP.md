@@ -26,7 +26,7 @@ Items should be added only after:
 
 **Mobile Activity Center full-screen overlay** completed in merged PR #346 (`5d777406f0707b2e06c0594680c99022ddd0dc3d`). The modal is portaled outside the sticky header and fills the mobile viewport. All seven PR checks passed; post-merge Application CI run #52001549914 is queued.
 
-**Mobile Edit Home navigation** is in progress in PR #347. The bottom navigation now retains Home beside the editor actions, including in the Tags submenu, so users can return to file selection without using browser Back or losing the active edit draft.
+**Mobile Edit Home navigation** is in progress in PR #347. The bottom navigation now retains Home beside the editor actions, but not in the Tags submenu, which has its own Back action, so users can return to file selection without using browser Back or losing the active edit draft.
 
 **Replace Cover modal Done action removal** is in progress in PR #347. The redundant Done button is removed while the footer status remains; users close with the existing header X, Escape, or backdrop click. Closing continues to preserve the staged replacement image until saved or explicitly removed.
 

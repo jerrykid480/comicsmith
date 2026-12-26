@@ -2194,7 +2194,7 @@ function AppContent() {
           {!mobileActionsOpen ? (
             mobileNavActive === "edit" ? (
               <>
-                <button type="button" disabled={autoRunRunning} onClick={() => handleWorkspaceAction("home")}><Home size={18} /><span>Home</span></button>
+                {!editTagsMenuOpen && <button type="button" disabled={autoRunRunning} onClick={() => handleWorkspaceAction("home")}><Home size={18} /><span>Home</span></button>}
                 {renderEditActionButtons()}
               </>
             ) : (

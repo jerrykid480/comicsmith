@@ -646,10 +646,10 @@ test("Title search preference opens by tap on mobile and closes after outside ta
   await expect(titleSwitch).not.toBeVisible();
 });
 
-test("mobile Edit navigation keeps Home available and returns to file selection", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test("mobile Edit navigation keeps Home available outside the Tags submenu", async ({ page }) => {
   await launchApp(page);
   await openComic(page);
+  await page.setViewportSize({ width: 390, height: 844 });
 
   const mobileNav = page.getByRole("navigation", { name: "Mobile navigation" });
   await mobileNav.getByRole("button", { name: "Edit", exact: true }).click();
@@ -659,9 +659,11 @@ test("mobile Edit navigation keeps Home available and returns to file selection"
   await expect(mobileNav.getByRole("button", { name: "Identify", exact: true })).toBeVisible();
   await mobileNav.getByRole("button", { name: "Tags", exact: true }).click();
   await expect(mobileNav.getByRole("button", { name: "Back", exact: true })).toBeVisible();
+  await expect(home).toHaveCount(0);
+  await mobileNav.getByRole("button", { name: "Back", exact: true }).click();
   await expect(home).toBeVisible();
-  await home.click();
 
+  await home.click();
   await expect(page.getByRole("button", { name: "Open files", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Open dir", exact: true })).toBeVisible();
   await expect(mobileNav.getByRole("button", { name: "Home", exact: true })).toHaveClass(/active/);
