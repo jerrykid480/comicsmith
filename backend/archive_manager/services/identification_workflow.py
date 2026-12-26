@@ -109,25 +109,20 @@ def resolve_cross_volume_identification(
     The injected search callable keeps provider/API dependencies outside this
     workflow module while giving manual identification and Auto Run one path.
     """
-    possible = cross_volume_search_candidates(candidates)
+    possible: list[dict[str, Any]] = []
     volume_ids: list[int] = []
-    for candidate in possible:
+    for candidate in cross_volume_search_candidates(candidates):
         raw_id = str((candidate.get("volume") or {}).get("id") or "").rsplit("-", 1)[-1]
         try:
             volume_id = int(raw_id)
         except (TypeError, ValueError):
             continue
-        if volume_id > 0 and volume_id not in volume_ids:
-            volume_ids.append(volume_id)
-    possible = [
-        candidate for candidate in possible
-        if str((candidate.get("volume") or {}).get("id") or "").rsplit("-", 1)[-1].isdigit()
-        and int(str((candidate.get("volume") or {}).get("id")).rsplit("-", 1)[-1]) in volume_ids
-    ][:20]
-    volume_ids = [
-        int(str(candidate["volume"]["id"]).rsplit("-", 1)[-1])
-        for candidate in possible
-    ]
+        if volume_id <= 0 or volume_id in volume_ids:
+            continue
+        possible.append(candidate)
+        volume_ids.append(volume_id)
+        if len(possible) == 20:
+            break
     payload = None
     selection = None
     if volume_ids and issue_number and year:
