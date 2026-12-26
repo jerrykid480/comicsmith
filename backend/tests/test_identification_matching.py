@@ -1,5 +1,6 @@
 from archive_manager.services.identification_workflow import (
     build_identified_metadata, cross_volume_search_candidates,
+    resolve_cross_volume_identification,
 )
 from archive_manager.services.identification_matching import (
     filename_publication_year,
@@ -286,3 +287,51 @@ def test_cross_volume_candidate_qualification_is_shared_and_bounded():
 
     assert len(selected) == 20
     assert [item["volume"]["id"] for item in selected] == list(range(20))
+
+
+
+def test_cross_volume_orchestration_qualifies_candidates_and_uses_shared_batch_search():
+    candidates = [
+        series_candidate(100, 90, "exact"),
+        series_candidate(200, 80, "close"),
+        series_candidate(300, 95, "weak"),
+        series_candidate(400, 99, "exact", extra_evidence=(
+            {"code": "publisher", "status": "conflict"},
+        )),
+    ]
+    searched = {}
+
+    def search_issues(**values):
+        searched.update(values)
+        return {
+            "candidates": [
+                issue_candidate(40, "1", volume_id="4050-100", cover_status="match"),
+                issue_candidate(41, "1", volume_id="4050-200", cover_status="inconclusive"),
+            ],
+            "cross_volume_selection": {
+                "volume": {"id": 100, "name": "Batman"},
+                "issue": {"id": 40, "issue_number": "1"},
+                "candidates": [],
+                "coverMatch": True,
+            },
+        }
+
+    result = resolve_cross_volume_identification(
+        candidates, "1", "2025", None, "Batman 001.cbz", search_issues,
+    )
+    assert [item["volume"]["id"] for item in result["possible_volumes"]] == [100, 200]
+    assert searched["volume_ids"] == [100, 200]
+    assert searched["issue_number"] == "1"
+    assert searched["year"] == "2025"
+    assert result["selection"]["volume"]["id"] == 100
+
+
+def test_cross_volume_orchestration_does_not_search_without_year():
+    calls = []
+    result = resolve_cross_volume_identification(
+        [series_candidate(100, 90)], "1", None, None, None,
+        lambda **values: calls.append(values),
+    )
+    assert calls == []
+    assert result["issue_payload"] is None
+    assert result["selection"] is None
