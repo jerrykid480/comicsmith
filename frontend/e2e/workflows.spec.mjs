@@ -606,6 +606,12 @@ test("Title search preference sits beside the Issue title label, persists, and c
 
 test("Title search preference opens by tap on mobile and closes after outside tap or selection", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    const originalMatchMedia = window.matchMedia.bind(window);
+    window.matchMedia = (query: string) => query === "(hover: hover) and (pointer: fine)"
+      ? ({ matches: false, media: query, onchange: null, addListener: () => {}, removeListener: () => {}, addEventListener: () => {}, removeEventListener: () => {}, dispatchEvent: () => false } as MediaQueryList)
+      : originalMatchMedia(query);
+  });
   const state = await launchApp(page);
   await openComic(page);
   const searchOptions = page.getByRole("button", { name: "ComicVine search options" });
@@ -613,15 +619,15 @@ test("Title search preference opens by tap on mobile and closes after outside ta
   await expect(searchOptions).toBeVisible();
   await expect(searchOptions).toHaveAttribute("aria-expanded", "false");
   await expect(titleSwitch).not.toBeVisible();
-  await searchOptions.tap();
+  await searchOptions.click();
   await expect(searchOptions).toHaveAttribute("aria-expanded", "true");
   await expect(titleSwitch).toBeVisible();
   await page.locator("body").tap({ position: { x: 12, y: 12 } });
   await expect(searchOptions).toHaveAttribute("aria-expanded", "false");
   await expect(titleSwitch).not.toBeVisible();
-  await searchOptions.tap();
+  await searchOptions.click();
   await expect(titleSwitch).toBeVisible();
-  await titleSwitch.tap();
+  await titleSwitch.click();
   await expect.poll(() => state.settings.comicvine_search_include_title).toBe(false);
   await expect(searchOptions).toHaveAttribute("aria-expanded", "false");
   await expect(titleSwitch).not.toBeVisible();
