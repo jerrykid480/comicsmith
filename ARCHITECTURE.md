@@ -30,6 +30,10 @@ The primary runtime is intentionally simple: one API process, one in-process seq
 
 The Rename Settings live example calls `POST /api/comics/rename-example`, which renders fixed sample metadata through the same `_rename_target` formatter used by rename preview and apply. The browser does not maintain a second copy of token validation, padding, or filename sanitization rules.
 
+## Metadata field contract
+
+`services/metadata_contract.py` is the canonical application-level registry for supported ComicInfo fields, XML tag mappings, editor groups, control types, enumerated options, and scalar validation constraints. Both metadata editors load the same cached frontend contract from `GET /api/comics/metadata-fields`. The ComicInfo serializer derives its writable and recognized extension tag maps and scalar validation from that registry. The pinned ComicInfo v2.0 XSD remains authoritative for XML structure and final document validation. Computed PageCount is read-only and is not offered as an editable field.
+
 ## 2. Runtime and API map
 
 ### Application startup
@@ -54,6 +58,7 @@ On shutdown it stops the worker and cancels the maintenance tasks. If the proces
 | `GET /api/comics/discover-folder` | Create or page through a recursive folder-discovery snapshot |
 | `POST /api/comics/inspect-mapped` | Inspect selected mapped CBZ/CBR files |
 | `POST /api/comics/inspect-folder` | Inspect up to 100 comics in a folder |
+| `GET /api/comics/metadata-fields` | Canonical metadata field, editor group, option, and validation contract |
 | `POST /api/comics/save-metadata` | Validate and save ComicInfo metadata |
 | `POST /api/comics/delete-tags` | Remove embedded ComicInfo metadata |
 | `POST /api/comics/rename-preview`, `POST /api/comics/rename` | Preview and apply collision-checked archive renames |
@@ -98,7 +103,8 @@ The separate `POST /inspect` upload endpoint in `api/comics.py` is not the prima
 | `services/mapped_paths.py` | Resolve relative paths inside the configured comic root and reject traversal/symlinks |
 | `services/archive_safety.py` | Validate archive member names, symlinks, entry counts, and declared expansion costs |
 | `services/archive_inspector.py` | Read CBZ/CBR metadata, page order, cover candidates, and cover images |
-| `services/comicinfo_xml.py`, `comicinfo_schema.py` | Parse, normalize, and validate ComicInfo v2.0 XML |
+| `services/metadata_contract.py` | Canonical metadata field IDs, labels, XML mappings, editor groups, options, and scalar validation rules |
+| `services/comicinfo_xml.py`, `comicinfo_schema.py` | Parse, normalize, and validate ComicInfo v2.0 XML using the contract and pinned XSD |
 | `services/cbz_writer.py` | Stage CBZ updates, CBR-to-CBZ conversion, duplicate ComicInfo repair, and archive integrity checks |
 | `services/metadata_save.py` | Serialize application archive writes, install staged files, verify saved metadata, and handle rollback |
 | `services/legacy_metadata.py` | Import supported legacy metadata formats into ComicInfo |
