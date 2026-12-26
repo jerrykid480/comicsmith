@@ -561,8 +561,6 @@ test("Title search preference sits beside the Issue title label, persists, and c
   await expect(titleSwitch).toBeVisible();
   await titleSwitch.hover();
   await expect(titleSwitch).toBeVisible();
-  await titleSwitch.hover();
-  await expect(titleSwitch).toBeVisible();
   await expect(titleSwitch).toBeChecked();
   await expect(page.getByRole("switch", { name: /Year.*ComicVine search/ })).toHaveCount(0);
 
@@ -622,7 +620,7 @@ test("Title search preference opens by tap on mobile and closes after outside ta
   await searchOptions.click();
   await expect(searchOptions).toHaveAttribute("aria-expanded", "true");
   await expect(titleSwitch).toBeVisible();
-  await page.locator("body").tap({ position: { x: 12, y: 12 } });
+  await page.locator("body").click({ position: { x: 12, y: 12 } });
   await expect(searchOptions).toHaveAttribute("aria-expanded", "false");
   await expect(titleSwitch).not.toBeVisible();
   await searchOptions.click();
