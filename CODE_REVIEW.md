@@ -1,5 +1,10 @@
 # ComicForge Code Review Report
 
+## Current PR review scope, canonical metadata field contract
+
+The implementation introduces a backend registry for field IDs, XML tags, scalar data types, validation constraints, editability, editor groups, labels, controls, and field options. `comicinfo_xml.py` derives its XML maps and validation sets from this registry. The single-comic and bulk editors fetch the same read-only API contract instead of maintaining separate TypeScript field definitions. The ComicInfo XSD remains the authority for XML structure. Regression tests verify mapping parity, group coverage, computed and read-only fields, and the API response. CI and final diff review remain required before merge.
+
+
 ## PR #338, Rename Settings example parity
 
 The Settings live filename example previously duplicated token validation, padding, whitespace normalization, and invalid-character removal in frontend `App.tsx`. Both desktop and mobile Settings layouts now call `POST /api/comics/rename-example`, which renders fixed sample metadata through the existing backend `_rename_target` formatter. Rename preview and apply continue to use that same formatter. The actual rename operation, saved settings, supported tokens, and filename rules are unchanged. Regression tests cover sample output, issue and volume padding, filename cleanup, unsupported fields, and parity with a real archive rename preview. The final diff modified eight intended files, contained no deletions or unrelated changes, and passed all seven PR CI jobs in run #1607. PR #338 merged as `29780548a272e2a342f83144eb82bd4a330a225a`; post-merge run #1608 passed all seven jobs and built/published the Docker image. The push-event Docker smoke test was skipped by workflow design.

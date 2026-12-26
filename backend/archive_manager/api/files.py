@@ -24,6 +24,7 @@ from archive_manager.services.series_grouping import group_inspected_comics
 from archive_manager.services.mapped_paths import configured_root, safe_mapped_path
 from archive_manager.services.metadata_save import delete_comicinfo, save_comic_metadata, archive_write_lock
 from archive_manager.services.metadata_comparison import compare_metadata
+from archive_manager.services.metadata_contract import get_metadata_field_contract
 from archive_manager.services.cbz_writer import CBZWriteError, repair_cbz_multiple_comicinfo
 from archive_manager.api.limits import MAX_BULK_COMIC_ITEMS
 from archive_manager.services.legacy_metadata import LegacyMetadataError, migrate_cbz_legacy_metadata
@@ -79,6 +80,12 @@ class MoveFilesRequest(BaseModel):
 
 RENAME_FIELDS = {"series", "year", "volume", "issue", "title", "publisher"}
 _INVALID_FILENAME_CHARS = re.compile(r'[<>:"/|?*]')
+
+
+@router.get("/comics/metadata-fields")
+def get_comic_metadata_fields() -> dict[str, Any]:
+    """Return the canonical metadata field contract used by both editors."""
+    return get_metadata_field_contract()
 
 
 @router.post("/comics/metadata-comparison")

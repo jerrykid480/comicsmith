@@ -1,6 +1,6 @@
 # ComicForge Roadmap
 
-**Status:** Refreshed 2026-12-26 against `main` at `29780548a272e2a342f83144eb82bd4a330a225a`, after merged PR #338. PR Application CI run #1607 and post-merge run #1608 passed all seven jobs. The post-merge workflow built and published the Docker image; its push-event smoke test was skipped by workflow design. ComicVine initial Title query composition and the hover/focus preference popover correction are complete in merged PR #331. All seven PR Application CI jobs passed in run #1560, and all seven post-merge Application CI jobs passed in run #1561. The post-merge workflow published the Docker image; its push-event smoke test was skipped by workflow design.
+**Status:** Refreshed 2026-12-26 against `main` at `e913326d5cbe793b8ad9092e133896df0375a84b`, after merged PR #339. PR #338 and its documentation follow-up #339 are recorded in [PROJECT_STATUS.md](PROJECT_STATUS.md). ComicVine initial Title query composition and the hover/focus preference popover correction are complete in merged PR #331. All seven PR Application CI jobs passed in run #1560, and all seven post-merge Application CI jobs passed in run #1561. The post-merge workflow published the Docker image; its push-event smoke test was skipped by workflow design.
 
 This roadmap intentionally does not carry forward the old six-phase audit plan or architecture experiments. Their current scope and relevance have not been verified.
 
@@ -31,6 +31,8 @@ Items should be added only after:
 **Shared ComicVine identification and metadata proposal** completed in merged PR #334. Manual identification and Auto Run use one backend source of truth for series/issue selection, cross-volume qualification, metadata proposal construction, and provenance generation. The duplicate frontend TypeScript selection implementation was removed. Both workflows save through the shared archive metadata-save service while retaining separate manual-review and durable-job execution models. Successful identification saves replace the complete Notes value with exactly one new ComicForge provenance record; unmatched results and Dry Run do not write. All seven PR and post-merge Application CI jobs passed in runs [#1586](https://github.com/jerrykid480/comicforge/actions/runs/51927433671) and [#1588](https://github.com/jerrykid480/comicforge/actions/runs/51928009934).
 
 ## Work in progress
+
+**Metadata field contract**: centralize field identities, ComicInfo mappings, validation rules, and editor presentation definitions in the backend. Both single-comic and bulk editors will consume the same contract. The ComicInfo 2.0 XSD remains the authority for XML structure.
 
 
 **ComicVine initial Title search preference** is complete in merged PR #330 and follow-up PR #331. Manual initial identification now sends the selected Series/Title composition as `query` and displays it in Stage 1, while retaining Title as separate matching metadata and preserving provider-query Year handling. The popover opens on hover or keyboard-visible focus and closes after the pointer leaves. The Year toggle remains removed, and Auto Run continues to use its queued preference snapshot. PR Application CI run #1560 passed all seven jobs, and post-merge run #1561 passed all seven jobs including Docker image build and publish.

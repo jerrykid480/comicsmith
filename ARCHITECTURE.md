@@ -30,6 +30,8 @@ The primary runtime is intentionally simple: one API process, one in-process seq
 
 The Rename Settings live example calls `POST /api/comics/rename-example`, which renders fixed sample metadata through the same `_rename_target` formatter used by rename preview and apply. The browser does not maintain a second copy of token validation, padding, or filename sanitization rules.
 
+The backend `services/metadata_contract.py` is the canonical registry for metadata field IDs, ComicInfo XML mappings, scalar types and constraints, editability, labels, editor groups, controls, and options. `GET /api/comics/metadata-fields` supplies the same contract to the single-comic and bulk editors. `services/comicinfo_xml.py` derives its scalar XML mapping and validation sets from this registry. The ComicInfo 2.0 XSD remains authoritative for XML structure and schema validation.
+
 ## 2. Runtime and API map
 
 ### Application startup

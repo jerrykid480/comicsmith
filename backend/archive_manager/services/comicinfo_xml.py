@@ -10,32 +10,21 @@ from xml.etree import ElementTree as StdElementTree
 from defusedxml import ElementTree
 
 from archive_manager.services.comicinfo_schema import SchemaValidationError, validate_comicinfo_xml
+from archive_manager.services.metadata_contract import (
+    COMICINFO_FIELD_TAGS,
+    METADATA_FIELDS_BY_ID,
+    PAGE_TYPES as PAGE_TYPE_OPTIONS,
+    READ_ONLY_EXTENSION_TAGS,
+    YES_NO,
+    MANGA,
+    AGE_RATINGS,
+    INTEGER_FIELDS,
+)
 
 MAX_COMICINFO_BYTES = 2 * 1024 * 1024
-FIELD_TAGS = {
-    "title": "Title", "series": "Series", "issue_number": "Number",
-    "count": "Count", "volume": "Volume", "alternate_series": "AlternateSeries",
-    "alternate_number": "AlternateNumber", "alternate_count": "AlternateCount",
-    "summary": "Summary", "notes": "Notes", "year": "Year", "month": "Month",
-    "day": "Day", "writer": "Writer", "penciller": "Penciller", "inker": "Inker",
-    "colorist": "Colorist", "letterer": "Letterer", "cover_artist": "CoverArtist",
-    "editor": "Editor", "publisher": "Publisher", "imprint": "Imprint",
-    "genre": "Genre", "web": "Web", "page_count": "PageCount",
-    "language": "LanguageISO", "format": "Format", "black_and_white": "BlackAndWhite",
-    "manga": "Manga", "characters": "Characters", "teams": "Teams",
-    "locations": "Locations", "scan_information": "ScanInformation",
-    "story_arc": "StoryArc", "series_group": "SeriesGroup", "age_rating": "AgeRating",
-    "community_rating": "CommunityRating", "main_character_or_team": "MainCharacterOrTeam",
-    "review": "Review",
-}
-READ_ONLY_EXTENSION_TAGS = {"gtin": "GTIN", "story_arc_number": "StoryArcNumber"}
-PAGE_TYPES = {"FrontCover", "InnerCover", "Roundup", "Story", "Advertisement",
-              "Editorial", "Letters", "Preview", "BackCover", "Other", "Deleted"}
-YES_NO = {"Unknown", "No", "Yes"}
-MANGA = {"Unknown", "No", "Yes", "YesAndRightToLeft"}
-AGE_RATINGS = {"Unknown", "Adults Only 18+", "Early Childhood", "Everyone",
-               "Everyone 10+", "G", "Kids to Adults", "M", "MA15+", "Mature 17+",
-               "PG", "R18+", "Rating Pending", "Teen", "X18+"}
+FIELD_TAGS = COMICINFO_FIELD_TAGS
+PAGE_TYPES = set(PAGE_TYPE_OPTIONS)
+
 
 
 class ComicInfoXmlError(ValueError):
@@ -112,31 +101,49 @@ def read_comicinfo_xml(xml_bytes: bytes) -> dict[str, object]:
 def _validate_scalar(field: str, value: object) -> str:
     if not isinstance(value, (str, int, float, Decimal)):
         raise ComicInfoXmlError(f"ComicInfo field {field} must be a string or number")
+    definition = METADATA_FIELDS_BY_ID.get(field)
+    if definition is None:
+        raise ComicInfoXmlError(f"Unsupported ComicInfo field: {field}")
     text = str(value)
-    if field in {"count", "volume", "alternate_count", "year", "month", "day", "page_count"}:
+    data_type = definition["data_type"]
+    constraints = definition.get("constraints") or {}
+    if data_type == "integer":
         try:
             number = int(text)
         except ValueError as exc:
             raise ComicInfoXmlError(f"ComicInfo field {field} must be an integer") from exc
-        if field == "month" and not 1 <= number <= 12:
-            raise ComicInfoXmlError("ComicInfo month must be between 1 and 12")
-        if field == "day" and not 1 <= number <= 31:
-            raise ComicInfoXmlError("ComicInfo day must be between 1 and 31")
-        if field == "page_count" and number < 0:
-            raise ComicInfoXmlError("ComicInfo page_count cannot be negative")
+        minimum = constraints.get("minimum")
+        maximum = constraints.get("maximum")
+        if minimum is not None and number < minimum:
+            messages = {
+                "page_count": "ComicInfo page_count cannot be negative",
+                "month": "ComicInfo month must be between 1 and 12",
+                "day": "ComicInfo day must be between 1 and 31",
+            }
+            raise ComicInfoXmlError(messages.get(field, f"ComicInfo field {field} is below its minimum"))
+        if maximum is not None and number > maximum:
+            messages = {
+                "month": "ComicInfo month must be between 1 and 12",
+                "day": "ComicInfo day must be between 1 and 31",
+            }
+            raise ComicInfoXmlError(messages.get(field, f"ComicInfo field {field} exceeds its maximum"))
         return str(number)
-    if field == "black_and_white" and text not in YES_NO:
-        raise ComicInfoXmlError("BlackAndWhite must be Unknown, No, or Yes")
-    if field == "manga" and text not in MANGA:
-        raise ComicInfoXmlError("Manga must be Unknown, No, Yes, or YesAndRightToLeft")
-    if field == "age_rating" and text not in AGE_RATINGS:
-        raise ComicInfoXmlError("AgeRating is not a recognized ComicInfo v2.0 value")
-    if field == "community_rating":
+    if data_type == "enum" and text not in definition.get("options", ()):
+        messages = {
+            "black_and_white": "BlackAndWhite must be Unknown, No, or Yes",
+            "manga": "Manga must be Unknown, No, Yes, or YesAndRightToLeft",
+            "age_rating": "AgeRating is not a recognized ComicInfo v2.0 value",
+        }
+        raise ComicInfoXmlError(messages.get(field, f"ComicInfo field {field} has an unsupported value"))
+    if data_type == "decimal":
         try:
             rating = Decimal(text)
         except InvalidOperation as exc:
             raise ComicInfoXmlError("CommunityRating must be a decimal from 0 to 5") from exc
-        if rating < 0 or rating > 5 or max(0, -rating.as_tuple().exponent) > 2:
+        minimum = Decimal(str(constraints.get("minimum", 0)))
+        maximum = Decimal(str(constraints.get("maximum", 5)))
+        max_decimal_places = int(constraints.get("max_decimal_places", 2))
+        if rating < minimum or rating > maximum or max(0, -rating.as_tuple().exponent) > max_decimal_places:
             raise ComicInfoXmlError("CommunityRating must be between 0 and 5 with at most 2 decimals")
     return text
 
