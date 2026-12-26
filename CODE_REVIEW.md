@@ -2,7 +2,7 @@
 
 ## PR #347, remove redundant Replace Cover Done action (in progress)
 
-The Replace Cover modal already has three dismissal paths: its header close control, Escape, and backdrop click. The footer Done button duplicates those actions without committing anything, because the selected image is only staged for the enclosing metadata save. Remove only the Done button, retain the footer status text, and update Playwright coverage to assert Done is absent and use the header close control while verifying the pending replacement survives reopening. CI verification is pending.
+The Replace Cover modal already has three dismissal paths: its header close control, Escape, and backdrop click. The footer Done button duplicates those actions without committing anything, because the selected image is only staged for the enclosing metadata save. Remove only the Done button, retain the footer status text, and update Playwright coverage to assert Done is absent and use the header close control while verifying the pending replacement survives reopening. The Home action remains visible in mobile Edit navigation, including the Tags submenu, and returns to file selection without changing the active comic or pending metadata. Playwright coverage verifies the Home action and return path. CI verification is pending.
 
 ## PR #346, mobile Activity Center full-screen overlay
 

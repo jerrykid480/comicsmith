@@ -92,3 +92,6 @@ Accepted: successful Move activity is shown as a compact disclosure row in Activ
 Keep the full backend, frontend identification, Playwright browser, build, repository-integrity, configuration, and Docker validation coverage on pull requests. Keep the post-merge push workflow and Docker publishing gated on the same successful validation jobs; do not remove push validation or assume every main-branch update came through a validated pull request.
 
 Keep the pinned Playwright test runner installation separate from the frontend lockfile until its dependency graph can be generated and verified by npm itself. Cache the Playwright Chromium browser binaries by runner OS and pinned Playwright version. Always install Chromium's operating-system dependencies on fresh runners, even when the browser binary cache hits. A cache miss installs the pinned Chromium browser. Keep browser tests and Docker PR smoke testing enabled.
+
+
+| Mobile Edit navigation | Keep a Home action visible in the mobile bottom navigation while the Edit workspace is active, including the Tags submenu. It returns to the file-selection Home view without discarding the active comic or pending metadata draft. | Approved, implemented in PR #347 |

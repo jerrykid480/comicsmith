@@ -646,6 +646,24 @@ test("Title search preference opens by tap on mobile and closes after outside ta
   await expect(titleSwitch).not.toBeVisible();
 });
 
+test("mobile Edit navigation keeps Home available and returns to file selection", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await launchApp(page);
+  await openComic(page);
+
+  const mobileNav = page.getByRole("navigation", { name: "Mobile navigation" });
+  await mobileNav.getByRole("button", { name: "Edit", exact: true }).click();
+
+  const home = mobileNav.getByRole("button", { name: "Home", exact: true });
+  await expect(home).toBeVisible();
+  await expect(mobileNav.getByRole("button", { name: "Identify", exact: true })).toBeVisible();
+  await home.click();
+
+  await expect(page.getByRole("button", { name: "Open files", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open dir", exact: true })).toBeVisible();
+  await expect(mobileNav.getByRole("button", { name: "Home", exact: true })).toHaveClass(/active/);
+});
+
 test("Auto Migration setting is saved from the Inspection settings section", async ({ page }) => {
   const state = await launchApp(page);
 
