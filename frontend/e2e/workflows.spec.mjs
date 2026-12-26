@@ -181,6 +181,13 @@ async function launchApp(page, options = {}) {
     if (pathname === "/api/providers/comicvine/issues") {
       return json(options.issueSearchResponse ?? { candidates: [] });
     }
+    if (pathname === "/api/providers/comicvine/cross-volume") {
+      return json(options.crossVolumeSearchResponse ?? {
+        candidate_count: 0,
+        cross_volume_selection: null,
+        searched: false,
+      });
+    }
     if (pathname === "/api/comics/save-metadata-with-cover" && method === "POST") {
       const result = options.saveMetadataWithCoverResult ?? {
         path: comicPath,
