@@ -1,6 +1,6 @@
 # ComicForge Roadmap
 
-**Status:** Refreshed 2026-12-26 against `main` at `3d2841974d43915b2adaf4b9fcb2dd489ffb1ba4`, after merged PR #336. PR Application CI run #1601 and post-merge run #1602 passed all seven jobs. The post-merge workflow built and published the Docker image; its push-event smoke test was skipped by workflow design. ComicVine initial Title query composition and the hover/focus preference popover correction are complete in merged PR #331. All seven PR Application CI jobs passed in run #1560, and all seven post-merge Application CI jobs passed in run #1561. The post-merge workflow published the Docker image; its push-event smoke test was skipped by workflow design.
+**Status:** Refreshed 2026-12-26 against `main` at `29780548a272e2a342f83144eb82bd4a330a225a`, after merged PR #338. PR Application CI run #1607 and post-merge run #1608 passed all seven jobs. The post-merge workflow built and published the Docker image; its push-event smoke test was skipped by workflow design. ComicVine initial Title query composition and the hover/focus preference popover correction are complete in merged PR #331. All seven PR Application CI jobs passed in run #1560, and all seven post-merge Application CI jobs passed in run #1561. The post-merge workflow published the Docker image; its push-event smoke test was skipped by workflow design.
 
 This roadmap intentionally does not carry forward the old six-phase audit plan or architecture experiments. Their current scope and relevance have not been verified.
 
@@ -22,11 +22,9 @@ Items should be added only after:
 - Previously rejected decisions have been checked in [DECISIONS.md](DECISIONS.md).
 - Dependencies and acceptance criteria are clear.
 
-## Work in progress
-
-**Rename Settings example parity**: the live example is being changed to call the backend formatter used by rename preview and apply. The existing rename operation and filename rules remain unchanged. Regression coverage covers sample output, padding, sanitization, unsupported tokens, and parity with archive preview.
-
 ## Recently completed
+
+**Rename Settings example parity** completed in merged PR #338 (`29780548a272e2a342f83144eb82bd4a330a225a`). Both desktop and mobile Settings examples call the backend formatter used by rename preview and apply, removing duplicate frontend formatting logic. The actual rename operation and filename rules are unchanged. Regression coverage verifies sample output, issue and volume padding, filename cleanup, unsupported tokens, and parity with an archive rename preview. PR CI run [#51986324187](https://github.com/jerrykid480/comicforge/actions/runs/51986324187) and post-merge run [#51986619190](https://github.com/jerrykid480/comicforge/actions/runs/51986619190), run #1607 and #1608, passed all seven jobs. The post-merge workflow built and published the Docker image; its push-event smoke test was skipped by design.
 
 **Backend metadata comparison and cross-volume orchestration** completed in merged PR #336 (`3d2841974d43915b2adaf4b9fcb2dd489ffb1ba4`). Auto Run and the Metadata Editor now use one backend metadata comparison service, with the Editor retaining local immediate feedback and confirming the final write set at save time. Manual identification and Auto Run use the same backend cross-volume qualification, batch search, and selection orchestration while retaining their separate review and job lifecycles. PR Application CI run [#51984192269](https://github.com/jerrykid480/comicforge/actions/runs/51984192269) and post-merge run [#51984484611](https://github.com/jerrykid480/comicforge/actions/runs/51984484611), run #1601 and #1602, passed all seven jobs. The post-merge workflow built and published the Docker image; its push-event smoke test was skipped by design.
 
