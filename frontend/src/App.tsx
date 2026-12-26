@@ -2537,8 +2537,8 @@ function AppContent() {
                   }}>{"{" + field + "}"}</button>
                 ))}
               </div>
-              <p className="cache-location">Live example: <strong>{buildRenameExample(renameFormat, issuePadding, volumePadding)}</strong></p>
-              <p className="muted">Missing metadata fields are left blank. Invalid filename characters are removed.</p>
+              <p className="cache-location">Live example: <strong>{renameExample}</strong></p>
+              <p className="muted">The example uses the same formatting and filename-safety rules as an actual rename.</p>
             </div>
             <footer className="modal-footer"><span>Preview will need refreshing after changes.</span><button className="primary-button" onClick={() => setRenameFormatEditorOpen(false)}>Done</button></footer>
           </section>
